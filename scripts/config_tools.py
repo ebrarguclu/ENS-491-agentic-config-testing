@@ -17,6 +17,14 @@ two small jobs live here.
       Combines the coverage of several runs into results/<name>/: a line or branch counts
       as covered if any of the runs covered it.
 
+  config_tools.py check-full <model.yaml> <config.yaml> [<config.yaml> ...]
+      Checks that each configuration is full (schema.md): every option in the model has
+      a value, and none of them is "auto". Exits non-zero and lists what is missing or
+      wrong for any configuration that is not full. Does not touch models/configs/*.yaml
+      (those are kept as the partial files D5-D7 were measured with) -- this is for
+      configurations that are supposed to be full, such as models/configs/full/ and
+      models/configs/covering-array/.
+
 This file does not check the rules between options. A combination that breaks a rule is
 passed to configure on purpose, because seeing what configure does with it is the point.
 """
@@ -43,6 +51,43 @@ def load_yaml(path):
             return yaml.safe_load(f)
     except (OSError, yaml.YAMLError) as e:
         die(f"cannot read {path}: {e}")
+
+
+def cmd_check_full(model_path, config_paths):
+    """Checks that each configuration gives a real value to every option in the model
+    (schema.md's "Full configurations"). Prints one line per problem found and exits
+    non-zero if any configuration is not full."""
+    model = load_yaml(model_path)
+    options = {option["id"]: option for option in model["options"]}
+
+    ok = True
+    for config_path in config_paths:
+        config = load_yaml(config_path)
+        values = config.get("values") or {}
+        problems = []
+
+        missing = [option_id for option_id in options if option_id not in values]
+        if missing:
+            problems.append(f"missing option(s): {', '.join(missing)}")
+
+        for option_id, value in values.items():
+            if option_id not in options:
+                problems.append(f"unknown option '{option_id}'")
+            elif value == "auto":
+                problems.append(f"'{option_id}' is 'auto', not a real value")
+            elif value not in options[option_id]["values"]:
+                problems.append(
+                    f"'{option_id}' = '{value}' is not one of {options[option_id]['values']}"
+                )
+
+        if problems:
+            ok = False
+            print(f"NOT FULL: {config_path}: {'; '.join(problems)}")
+        else:
+            print(f"full: {config_path}")
+
+    if not ok:
+        sys.exit(1)
 
 
 def cmd_flags(model_path, config_path):
@@ -398,6 +443,10 @@ def main():
     merge.add_argument("run_dirs", nargs="+")
     merge.add_argument("--results-dir", default=str(Path(__file__).resolve().parent.parent / "results"))
 
+    check_full = commands.add_parser("check-full")
+    check_full.add_argument("model")
+    check_full.add_argument("configs", nargs="+")
+
     args = parser.parse_args()
     if args.command == "flags":
         cmd_flags(args.model, args.config)
@@ -405,6 +454,8 @@ def main():
         cmd_table(args.results_dir, args.machine)
     elif args.command == "merge":
         cmd_merge(args.name, args.run_dirs, args.results_dir)
+    elif args.command == "check-full":
+        cmd_check_full(args.model, args.configs)
     else:
         cmd_summary(args)
 

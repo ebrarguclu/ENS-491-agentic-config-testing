@@ -8,11 +8,11 @@ Project #516: *Agentic AI for Detecting and Testing Configuration Option Interac
 | Team | Fethiye Ebrar Güçlü, Rana Keleş, Safiye Nur Narman |
 | Advisor | Cemal Yılmaz |
 | System we study | [curl](https://github.com/curl/curl), version `curl-8_17_0` ([why curl?](docs/selection.md)) |
-| Where we are | D1 to D8 finished. Next: D9 to D13, see the [plan](docs/plan-d9-d13.md) |
+| Where we are | D1 to D10 finished. Next: D11 to D13, see the [plan](docs/plan-d9-d13.md) |
 
 New to the project? Start with [Key terms](#key-terms), then read the
 [progress report](docs/progress-d1-d4.md). It explains D1 to D4 step by step. For D5 to
-D8, see [Where we are now](#where-we-are-now) below.
+D10, see [Where we are now](#where-we-are-now) below.
 
 ## The problem in one example
 
@@ -110,7 +110,7 @@ in detail at source-code level. The full comparison of all seven systems is in
 | D6 | Coverage numbers for different configurations | [results/coverage_table.md](results/coverage_table.md) | Rana Keleş | Done |
 | D7 | Tests written by AI, with before/after coverage | [tests/generated/](tests/generated/), [tests/existing/stage2-analysis.md](tests/existing/stage2-analysis.md) | Fethiye Ebrar Güçlü | Done |
 | D8 | Live demo for the advisor | [docs/d8-demo-script.md](docs/d8-demo-script.md) | Fethiye Ebrar Güçlü | Done |
-| D9 | Full configurations and a covering array of them | [models/schema.md](models/schema.md#full-configurations), [models/covering-array/](models/covering-array/README.md) | Safiye Nur Narman, Rana Keleş, Fethiye Ebrar Güçlü | In progress (covering array done) |
+| D9 | Full configurations and a covering array of them | [models/schema.md](models/schema.md#full-configurations), [models/covering-array/](models/covering-array/README.md), [models/configs/full/](models/configs/full/README.md) | Safiye Nur Narman, Fethiye Ebrar Güçlü | Done |
 | D10 | Run every configuration, measure line, function and branch coverage, and the combined coverage of all runs | [results/d10-results.md](results/d10-results.md), [results/coverage_table.md](results/coverage_table.md) | Rana Keleş | Done |
 | D11 | A step-by-step loop where an AI writes tests for code that is still not covered | generated tests and a log of every round | Fethiye Ebrar Güçlü, Safiye Nur Narman | Planned |
 | D12 | Evaluation: what the AI-written tests added, round by round | evaluation report | Rana Keleş | Planned |
@@ -135,21 +135,22 @@ After that:
   The number of rules with a test that checks them went from 0 of 6 to 4 of 6
   ([tests/generated/](tests/generated/)).
 - **D8.** A live demo of the whole pipeline ([docs/d8-demo-script.md](docs/d8-demo-script.md)).
-- **D9 (covering array).** Full configurations are now required (every option gets a
-  real value, never `auto`), and a 2-way covering array of 10 full configurations
-  replaces the 8 hand-picked ones, generated and independently verified with
-  [scripts/covering_array.py](scripts/covering_array.py)
-  ([models/covering-array/README.md](models/covering-array/README.md)). Still open in
-  D9: a check in `config_tools.py` that rejects a configuration which is not full.
+- **D9 (full configurations and covering array, done).** Full configurations are now
+  required (every option gets a real value, never `auto`), and a 2-way covering array of
+  10 full configurations was generated and independently verified alongside the 8
+  hand-picked ones, with [scripts/covering_array.py](scripts/covering_array.py)
+  ([models/covering-array/README.md](models/covering-array/README.md)). Full equivalents
+  of the 8 hand-picked configurations, and a `config_tools.py check-full` command that
+  rejects a configuration which is not full, closed out the last open item
+  ([models/configs/full/README.md](models/configs/full/README.md)).
 
 The full story of D1 to D4, including the commands we ran, is in the
 [progress report](docs/progress-d1-d4.md).
 
 Next steps (details in [docs/plan-d9-d13.md](docs/plan-d9-d13.md)):
 
-1. D9: add the remaining check to `config_tools.py` that rejects a configuration that
-   is not full.
-2. D10: run all 10 configurations of the covering array, add branch coverage, and measure
-   how much the numbers change between two runs of the same configuration.
-3. D11 and D12: let an AI write tests for the branches that are still not covered, one
-   round at a time, and evaluate what each round added.
+1. D11: let an AI write tests for the branches that are still not covered, one round at
+   a time, logging every round.
+2. D12: evaluate what each round of D11 added, compared with the covering array alone
+   and with the run-to-run difference measured in D10.
+3. D13: write up D1 to D12 and prepare the final report and presentation.
