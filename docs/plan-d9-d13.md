@@ -29,7 +29,7 @@ correct documents:
 
 | # | Deliverable | Main tasks | Owner | Needs first |
 |---|---|---|---|---|
-| D9 | Full configurations and a covering array | Full-configuration rule, `auto` options made explicit, LDAP and zlib requirements in the model (done). Write the model as input for a CIT tool. Generate a 2-way covering array and turn every row into a full configuration file. Add a check to `config_tools.py` that rejects a configuration that is not full | Safiye Nur Narman, Rana Keleş | nothing |
+| D9 | Full configurations and a covering array | Full-configuration rule, `auto` options made explicit, LDAP and zlib requirements in the model (done, Safiye). Write the model as input for a CIT tool, generate a 2-way covering array and turn every row into a full configuration file (done, Ebrar). Full equivalents of the 8 D6 configurations, and a check in `config_tools.py` that rejects a configuration that is not full (done, Ebrar) | Safiye Nur Narman, Fethiye Ebrar Güçlü | nothing |
 | D10 | Running and measuring | Add branch coverage to the run script. Run every configuration of the covering array. Combine the coverage of all runs into one number. Run one configuration twice to see how much the numbers change between identical runs | Rana Keleş | D9 (the branch coverage part can start now, with the D6 configurations) |
 | D11 | The AI test-writing loop | List the branches that are still not covered after D10. Ask the AI for curl tests aimed at them. Run the tests and keep the ones that work. Measure again. Stop when the stopping rule is met or a round adds nothing new. Log every round: what was asked, what came back, what was kept, and the coverage before and after | Fethiye Ebrar Güçlü, Safiye Nur Narman | D10 |
 | D12 | Evaluation | Coverage gained per round, compared with the covering array alone. How many AI-written tests worked. Which gains are larger than the run-to-run difference measured in D10 | Rana Keleş | D11 |
@@ -51,6 +51,11 @@ correct documents:
   free, and 6 of the resulting 10 rows do hit one of them. See
   [models/covering-array/README.md](../models/covering-array/README.md) for the full
   method and the verification that every required option-value pair is actually covered.
+- **Full equivalents of the 8 D6 configurations, and `config_tools.py check-full`.**
+  These two items did not have a clear owner yet. Ebrar took them, since her share of D9
+  to D13 was the lightest of the three of us. See
+  [models/configs/full/README.md](../models/configs/full/README.md) for what was built
+  and how it was checked, including a real build of two of the eight.
 
 ## Decisions we still have to make
 
