@@ -143,6 +143,14 @@ After that:
   of the 8 hand-picked configurations, and a `config_tools.py check-full` command that
   rejects a configuration which is not full, closed out the last open item
   ([models/configs/full/README.md](models/configs/full/README.md)).
+- **D11 prep.** Running the D7 tests on all 10 covering-array configurations
+  ([results/task-a-results.md](results/task-a-results.md)) showed they add very
+  little coverage (+7 lines combined): useful for checking our modeled
+  constraints, but not a coverage-raising criterion. D11's actual criterion —
+  target code still uncovered after D10, keep/reject rules for a generated test,
+  and the prompt template for the AI — is in
+  [docs/coverage-criterion.md](docs/coverage-criterion.md). D11 itself still needs
+  the list of overlooked interactions (in progress) before its first round can run.
 
 The full story of D1 to D4, including the commands we ran, is in the
 [progress report](docs/progress-d1-d4.md).

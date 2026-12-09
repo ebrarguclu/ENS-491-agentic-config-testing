@@ -57,6 +57,19 @@ correct documents:
   [models/configs/full/README.md](../models/configs/full/README.md) for what was built
   and how it was checked, including a real build of two of the eight.
 
+## Decisions made for the D11 coverage criterion (Task C, 9 December meeting)
+
+- **"One test per modeled constraint" is not the D11 criterion.** [Task
+  A](../results/task-a-results.md) ran the D7 tests (one per always-silent
+  constraint) on all 10 covering-array configurations: they pass exactly where
+  expected, but add only 0-7 lines per configuration (+7 combined). They were aimed
+  at constraints, not at uncovered code, so D11 has to start from uncovered code
+  instead. The coverage criterion, the keep/reject rules for a generated test, and
+  the prompt template to hand the LLM are in
+  [docs/coverage-criterion.md](coverage-criterion.md). This still needs Task B's
+  list of overlooked interactions (`docs/overlooked-interactions.md`, Safiye's,
+  not yet pushed) before D11's first round can actually start.
+
 ## Decisions we still have to make
 
 - **The stopping rule for D11.** For example: stop after a fixed number of rounds, or
