@@ -1,0 +1,65 @@
+{
+  "name": "ca-09-only-generated",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-09 13:12",
+  "configure_flags": "--without-libpsl --enable-http --disable-ftp --enable-smtp --disable-imap --disable-pop3 --enable-telnet --disable-tftp --disable-dict --enable-mqtt --enable-ldap --enable-ldaps --disable-proxy --enable-cookies --enable-http-auth --disable-mime --disable-form-api --enable-alt-svc --disable-hsts --enable-ipv6 --disable-verbose --without-ssl --without-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 40
+  },
+  "tests": {
+    "selection": "9001 9002 9003 9004",
+    "runtests_exit": 0,
+    "seconds": 0,
+    "ran": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 3,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has http support": 2,
+      "curl has ldap support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV nghttp2/1.68.0",
+    "protocols": [
+      "file",
+      "gopher",
+      "http",
+      "ipfs",
+      "ipns",
+      "ldap",
+      "ldaps",
+      "mqtt",
+      "rtsp",
+      "smtp",
+      "telnet",
+      "ws"
+    ],
+    "features": [
+      "alt-svc",
+      "AsynchDNS",
+      "HTTP2",
+      "IPv6",
+      "Largefile",
+      "threadsafe",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 986,
+    "lines_total": 38822,
+    "lines_percent": 2.5,
+    "functions_covered": 82,
+    "functions_total": 1962,
+    "functions_percent": 4.2,
+    "branches_covered": 324,
+    "branches_total": 25154,
+    "branches_percent": 1.3
+  }
+}
