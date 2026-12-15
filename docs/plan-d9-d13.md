@@ -66,9 +66,17 @@ correct documents:
   at constraints, not at uncovered code, so D11 has to start from uncovered code
   instead. The coverage criterion, the keep/reject rules for a generated test, and
   the prompt template to hand the LLM are in
-  [docs/coverage-criterion.md](coverage-criterion.md). This still needs Task B's
-  list of overlooked interactions (`docs/overlooked-interactions.md`, Safiye's,
-  not yet pushed) before D11's first round can actually start.
+  [docs/coverage-criterion.md](coverage-criterion.md).
+
+## Task B: the D11 target (16 December)
+
+[docs/overlooked-interactions.md](overlooked-interactions.md) names D11's first
+target: C6's silent case (`--disable-mime` alone silently drops `form-api` too,
+and `curl --form` then fails with a misleading "Out of memory" instead of a
+clean "not built in" message). It also found that no interaction from our 6
+constraints can show a gain under `default` specifically, since `default` keeps
+every modeled option at its enabled default — worth saying to the advisor
+directly rather than treating it as unfinished work.
 
 ## Decisions we still have to make
 
