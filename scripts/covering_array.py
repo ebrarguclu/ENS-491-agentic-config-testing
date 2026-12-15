@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns models/curl.yaml into a 2-way covering array of full configurations (D9/D11).
+"""Turns models/curl.yaml into a 2-way or 3-way covering array of full configurations (D9/D11).
 
   covering_array.py model-to-pict <model.yaml> <out.txt>
       Writes a PICT model file: one parameter line per option (all 22 values an
@@ -16,13 +16,14 @@
       writes one full configuration YAML per row to <out-dir>, in the same
       format as the hand-written examples in models/configs/.
 
-  covering_array.py verify <model.yaml> <configs-dir>
+  covering_array.py verify <model.yaml> <configs-dir> [--strength 2|3]
       Checks, independently of PICT, that every configuration in <configs-dir>
       is full (gives a real value to all 22 options, never "auto"), that no
       configuration violates an error-type constraint, and that every pair of
       option values that is allowed to appear together actually does appear in
-      at least one configuration (2-way coverage). Exits non-zero and prints
-      what is missing or wrong if anything fails.
+      at least one configuration (2-way coverage). With --strength 3 it checks
+      every combination of three option values instead (3-way coverage).
+      Exits non-zero and prints what is missing or wrong if anything fails.
 
 This script only generates and checks configurations. It does not build curl or
 run tests -- see scripts/run_config.sh for that.
@@ -187,7 +188,7 @@ def violates_error_constraint(config_values, constraints):
     return violations
 
 
-def cmd_verify(model_path, configs_dir):
+def cmd_verify(model_path, configs_dir, strength=2):
     model, options, constraints = load_model(model_path)
     option_ids = list(options)
     paths = sorted(Path(configs_dir).glob("*.yaml"))
@@ -215,9 +216,10 @@ def cmd_verify(model_path, configs_dir):
     print(f"{len(configs)} of {len(paths)} configuration(s) are full and respect every "
           f"error-type constraint.")
 
-    # 2-way coverage: for every pair of options, every pair of their allowed values
-    # that is not excluded by an error constraint must appear together in at least
-    # one configuration.
+    # t-way coverage (t = strength): for every t options, every combination of
+    # their allowed values must appear together in at least one configuration,
+    # unless an error constraint excludes it. Error constraints relate two
+    # options, so a combination is excluded if any pair inside it is excluded.
     def pair_is_excluded(a_id, a_val, b_id, b_val):
         for c in constraints:
             if c.get("on_violation") != "error" or c["kind"] != "requires":
@@ -232,30 +234,35 @@ def cmd_verify(model_path, configs_dir):
                 return True
         return False
 
-    seen_pairs = set()
+    def is_excluded(ids, vals):
+        return any(pair_is_excluded(ids[i], vals[i], ids[j], vals[j])
+                   for i, j in itertools.combinations(range(len(ids)), 2))
+
+    seen = set()
     for values in configs.values():
-        for a_id, b_id in itertools.combinations(option_ids, 2):
-            seen_pairs.add((a_id, values[a_id], b_id, values[b_id]))
+        for ids in itertools.combinations(option_ids, strength):
+            seen.add((ids, tuple(values[i] for i in ids)))
 
     missing = []
-    required_pairs = 0
-    for a_id, b_id in itertools.combinations(option_ids, 2):
-        for a_val, b_val in itertools.product(options[a_id]["values"], options[b_id]["values"]):
-            if pair_is_excluded(a_id, a_val, b_id, b_val):
+    required = 0
+    for ids in itertools.combinations(option_ids, strength):
+        for vals in itertools.product(*(options[i]["values"] for i in ids)):
+            if is_excluded(ids, vals):
                 continue
-            required_pairs += 1
-            if (a_id, a_val, b_id, b_val) not in seen_pairs:
-                missing.append(f"{a_id}={a_val} & {b_id}={b_val}")
+            required += 1
+            if (ids, vals) not in seen:
+                missing.append(" & ".join(f"{i}={v}" for i, v in zip(ids, vals)))
 
+    what = "pairs" if strength == 2 else f"{strength}-way combinations"
     if missing:
         ok = False
-        print(f"MISSING {len(missing)} of {required_pairs} required pairs:")
+        print(f"MISSING {len(missing)} of {required} required {what}:")
         for m in missing[:40]:
             print(f"  {m}")
         if len(missing) > 40:
             print(f"  ... and {len(missing) - 40} more")
     else:
-        print(f"All {required_pairs} required option-value pairs are covered "
+        print(f"All {required} required option-value {what} are covered "
               f"by at least one configuration.")
 
     sys.exit(0 if ok else 1)
@@ -279,6 +286,7 @@ def main():
     verify = commands.add_parser("verify")
     verify.add_argument("model")
     verify.add_argument("configs_dir")
+    verify.add_argument("--strength", type=int, choices=(2, 3), default=2)
 
     args = parser.parse_args()
     if args.command == "model-to-pict":
@@ -286,7 +294,7 @@ def main():
     elif args.command == "rows-to-configs":
         cmd_rows_to_configs(args.model, args.tsv, args.out_dir, args.prefix)
     else:
-        cmd_verify(args.model, args.configs_dir)
+        cmd_verify(args.model, args.configs_dir, args.strength)
 
 
 if __name__ == "__main__":
