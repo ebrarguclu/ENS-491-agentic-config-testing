@@ -1,4 +1,4 @@
-# 2-way covering array for curl (D9/D11)
+# 2-way and 3-way covering arrays for curl (D9/D11)
 
 10 full configurations ([models/configs/covering-array/](../configs/covering-array/))
 generated so that every pair of option values in [models/curl.yaml](../curl.yaml)
@@ -114,3 +114,57 @@ minus the 1 combination C6 forbids (`form-api: enabled` with `mime: disabled`) =
 [models/schema.md](../schema.md)) -- nothing about the run script needs to change
 to build and test them. Building and measuring branch coverage for all 10,
 and combining the coverage of all runs into one number, is D10 (Rana Keleş).
+
+## 3-way covering array
+
+Our advisor asked for the coverage statistics on both a 2-way and a 3-way covering
+array. The 3-way array has **27 full configurations**
+([models/configs/covering-array-3way/](../configs/covering-array-3way/), `ca3-01` to
+`ca3-27`): every combination of three option values that is allowed appears together
+in at least one of them.
+
+It uses the same PICT model as the 2-way array ([curl.pict.txt](curl.pict.txt)), with
+the same single exclusion constraint for C6. Only the strength changes:
+
+```sh
+# PICT -> one row per test case, strength 3
+pict models/covering-array/curl.pict.txt /o:3 > models/covering-array/pict-output-3way.tsv
+
+# each row -> a full configuration YAML
+python3 scripts/covering_array.py rows-to-configs models/curl.yaml \
+  models/covering-array/pict-output-3way.tsv models/configs/covering-array-3way --prefix ca3
+```
+
+PICT v3.7.4 was built on macOS from the same source as above, with `make` (CMake is not
+needed). PICT's output depends on the platform: on macOS the 2-way command above gives
+12 rows instead of the 10 it gave on Linux, although both cover all 923 pairs. This is
+why the PICT output files are kept in this folder, and the configurations are made from
+them, not from a new PICT run. We tried 200 random seeds (`/r:<seed>`) for the 3-way
+array and none gave fewer than 27 rows, so we kept PICT's default output.
+
+### Verification
+
+`verify` now takes `--strength 3`, which checks every combination of three option
+values in the same way, without relying on PICT:
+
+```
+$ python3 scripts/covering_array.py verify models/curl.yaml models/configs/covering-array-3way --strength 3
+27 of 27 configuration(s) are full and respect every error-type constraint.
+All 12280 required option-value 3-way combinations are covered by at least one configuration.
+```
+
+12280 matches by hand: C(22,3) = 1540 triples of options, 2 x 2 x 2 = 8 value
+combinations each, 1540 x 8 = 12320, minus the 40 combinations that contain
+`form-api: enabled` with `mime: disabled` (20 other options x 2 values) = 12280. PICT
+reports the same number. The same 27 configurations also pass the 2-way check, and the
+2-way array fails the 3-way check (2300 of 12280 combinations missing), so the check
+really tests something.
+
+As in the 2-way array, the silent constraints were not excluded: 15 of the 27 rows hit
+at least one of C1, C3, C4 or C5.
+
+### Runs
+
+The configurations of the "only the new tests" runs, which differ only in their name,
+are in
+[models/configs/covering-array-3way-only-generated/](../configs/covering-array-3way-only-generated/).
