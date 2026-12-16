@@ -1,0 +1,75 @@
+{
+  "name": "ca3-13-only-generated",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-16 01:30",
+  "configure_flags": "--without-libpsl --enable-http --disable-ftp --enable-smtp --disable-imap --enable-pop3 --disable-telnet --enable-tftp --enable-dict --enable-mqtt --disable-ldap --disable-ldaps --disable-proxy --enable-cookies --enable-http-auth --disable-mime --disable-form-api --disable-alt-svc --enable-hsts --disable-ipv6 --disable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 49
+  },
+  "tests": {
+    "selection": "9001 9002 9003 9004",
+    "runtests_exit": 0,
+    "seconds": 1,
+    "ran": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 3,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has http support": 2,
+      "curl has SSL support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2 zlib/1.2.12 nghttp2/1.68.0",
+    "protocols": [
+      "dict",
+      "file",
+      "gopher",
+      "gophers",
+      "http",
+      "https",
+      "ipfs",
+      "ipns",
+      "mqtt",
+      "pop3",
+      "pop3s",
+      "rtsp",
+      "smb",
+      "smbs",
+      "smtp",
+      "smtps",
+      "tftp",
+      "ws",
+      "wss"
+    ],
+    "features": [
+      "AsynchDNS",
+      "HSTS",
+      "HTTP2",
+      "Largefile",
+      "libz",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 4775,
+    "lines_total": 44458,
+    "lines_percent": 10.7,
+    "functions_covered": 401,
+    "functions_total": 2270,
+    "functions_percent": 17.7,
+    "branches_covered": 1600,
+    "branches_total": 27946,
+    "branches_percent": 5.7
+  }
+}

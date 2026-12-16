@@ -1,0 +1,61 @@
+{
+  "name": "ca3-17-only-generated",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-16 01:34",
+  "configure_flags": "--without-libpsl --enable-http --enable-ftp --disable-smtp --disable-imap --enable-pop3 --disable-telnet --enable-tftp --disable-dict --disable-mqtt --disable-ldap --enable-ldaps --enable-proxy --enable-cookies --disable-http-auth --enable-mime --enable-form-api --enable-alt-svc --enable-hsts --disable-ipv6 --disable-verbose --without-ssl --without-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 46
+  },
+  "tests": {
+    "selection": "9001 9002 9003 9004",
+    "runtests_exit": 0,
+    "seconds": 1,
+    "ran": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 2,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has http support": 2
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV nghttp2/1.68.0",
+    "protocols": [
+      "file",
+      "ftp",
+      "gopher",
+      "http",
+      "ipfs",
+      "ipns",
+      "pop3",
+      "rtsp",
+      "tftp",
+      "ws"
+    ],
+    "features": [
+      "alt-svc",
+      "AsynchDNS",
+      "HTTP2",
+      "Largefile",
+      "threadsafe",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 4509,
+    "lines_total": 45049,
+    "lines_percent": 10.0,
+    "functions_covered": 371,
+    "functions_total": 2200,
+    "functions_percent": 16.9,
+    "branches_covered": 1485,
+    "branches_total": 28878,
+    "branches_percent": 5.1
+  }
+}

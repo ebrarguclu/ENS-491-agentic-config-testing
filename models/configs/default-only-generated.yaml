@@ -1,0 +1,4 @@
+name: default-only-generated
+system: curl
+values:
+  tls: openssl
