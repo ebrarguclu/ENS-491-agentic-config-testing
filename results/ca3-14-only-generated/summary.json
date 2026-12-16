@@ -1,0 +1,63 @@
+{
+  "name": "ca3-14-only-generated",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-16 01:31",
+  "configure_flags": "--without-libpsl --disable-http --disable-ftp --enable-smtp --enable-imap --disable-pop3 --disable-telnet --disable-tftp --disable-dict --disable-mqtt --disable-ldap --enable-ldaps --disable-proxy --enable-cookies --disable-http-auth --enable-mime --enable-form-api --enable-alt-svc --enable-hsts --enable-ipv6 --enable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 48
+  },
+  "tests": {
+    "selection": "9001 9002 9003 9004",
+    "runtests_exit": 0,
+    "seconds": 1,
+    "ran": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 1,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has SSL support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2 zlib/1.2.12",
+    "protocols": [
+      "file",
+      "gopher",
+      "gophers",
+      "imap",
+      "imaps",
+      "smb",
+      "smbs",
+      "smtp",
+      "smtps"
+    ],
+    "features": [
+      "AsynchDNS",
+      "IPv6",
+      "Largefile",
+      "libz",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 4648,
+    "lines_total": 34985,
+    "lines_percent": 13.3,
+    "functions_covered": 389,
+    "functions_total": 1894,
+    "functions_percent": 20.5,
+    "branches_covered": 1607,
+    "branches_total": 25820,
+    "branches_percent": 6.2
+  }
+}

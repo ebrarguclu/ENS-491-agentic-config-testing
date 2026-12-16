@@ -151,6 +151,12 @@ After that:
   and the prompt template for the AI — is in
   [docs/coverage-criterion.md](docs/coverage-criterion.md). D11 itself still needs
   the list of overlooked interactions (in progress) before its first round can run.
+- **Coverage statistics.** Coverage of the existing tests, with and without the new
+  tests, on the default configuration, the 2-way covering array and a 3-way covering
+  array of 27 configurations
+  ([results/coverage-statistics.md](results/coverage-statistics.md)). The 3-way array
+  covers every line the default configuration covers plus 588 more, with 50.1% branch
+  coverage against 46.5%.
 
 The full story of D1 to D4, including the commands we ran, is in the
 [progress report](docs/progress-d1-d4.md).

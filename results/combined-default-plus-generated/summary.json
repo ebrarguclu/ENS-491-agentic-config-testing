@@ -1,0 +1,23 @@
+{
+  "kind": "combined",
+  "name": "combined-default-plus-generated",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-15 20:16",
+  "runs": [
+    "default",
+    "default-only-generated"
+  ],
+  "runs_without_branch_data": [],
+  "coverage": {
+    "lines_covered": 37186,
+    "lines_total": 55069,
+    "lines_percent": 67.5,
+    "functions_covered": 2158,
+    "functions_total": 2666,
+    "functions_percent": 80.9,
+    "branches_covered": 19506,
+    "branches_total": 41953,
+    "branches_percent": 46.5
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "ca3-19-only-generated",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-16 01:36",
+  "configure_flags": "--without-libpsl --disable-http --enable-ftp --disable-smtp --disable-imap --enable-pop3 --enable-telnet --disable-tftp --disable-dict --enable-mqtt --enable-ldap --disable-ldaps --enable-proxy --enable-cookies --disable-http-auth --disable-mime --disable-form-api --enable-alt-svc --enable-hsts --enable-ipv6 --enable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --without-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 49
+  },
+  "tests": {
+    "selection": "9001 9002 9003 9004",
+    "runtests_exit": 0,
+    "seconds": 1,
+    "ran": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 2,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has ldap support": 1,
+      "curl has SSL support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2",
+    "protocols": [
+      "file",
+      "ftp",
+      "ftps",
+      "gopher",
+      "gophers",
+      "ldap",
+      "mqtt",
+      "pop3",
+      "pop3s",
+      "smb",
+      "smbs",
+      "telnet"
+    ],
+    "features": [
+      "AsynchDNS",
+      "IPv6",
+      "Largefile",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 1012,
+    "lines_total": 38606,
+    "lines_percent": 2.6,
+    "functions_covered": 90,
+    "functions_total": 1974,
+    "functions_percent": 4.6,
+    "branches_covered": 327,
+    "branches_total": 28732,
+    "branches_percent": 1.1
+  }
+}

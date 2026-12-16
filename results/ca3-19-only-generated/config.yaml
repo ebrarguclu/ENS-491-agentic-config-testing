@@ -1,0 +1,28 @@
+name: ca3-19-only-generated
+system: curl
+values:
+  # protocols (11)
+  http: disabled
+  ftp: enabled
+  smtp: disabled
+  imap: disabled
+  pop3: enabled
+  telnet: enabled
+  tftp: disabled
+  dict: disabled
+  mqtt: enabled
+  ldap: enabled
+  ldaps: disabled
+  # features (9)
+  proxy: enabled
+  cookies: enabled
+  http-auth: disabled
+  mime: disabled
+  form-api: disabled
+  alt-svc: enabled
+  hsts: enabled
+  ipv6: enabled
+  verbose: enabled
+  # libraries (2)
+  tls: openssl
+  zlib: disabled
