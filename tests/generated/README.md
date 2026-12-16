@@ -3,8 +3,10 @@
 New tests written with AI assistance for option combinations that curl's own
 ~1,890 tests miss (deliverable D7). [tests/existing/stage2-analysis.md](../existing/stage2-analysis.md)
 found that none of curl's own tests assert any of the 6 constraints modeled in
-[models/curl.yaml](../../models/curl.yaml) as cross-build interactions; these 4
-tests fill that gap for the 4 constraints that are always silent (C1, C3, C4, C5).
+[models/curl.yaml](../../models/curl.yaml) as cross-build interactions. The first 4
+tests (D7) fill that gap for the 4 constraints that are always silent (C1, C3, C4, C5).
+test9005 is the first test of D11: it covers the silent case of C6, the target chosen in
+[docs/overlooked-interactions.md](../../docs/overlooked-interactions.md).
 
 | Test | Constraint | Build it needs | What it asserts |
 |---|---|---|---|
@@ -12,10 +14,11 @@ tests fill that gap for the 4 constraints that are always silent (C1, C3, C4, C5
 | [test9002](test9002) | C3: `hsts` requires `tls` | any build without a TLS backend (`!SSL`) | `curl --hsts ...` fails with errorcode 2 and "the installed libcurl version does not support this" |
 | [test9003](test9003) | C4: `hsts` requires `http` | any build without HTTP (`!http`) | same as test9002, but for an HTTP-disabled build instead of a TLS-disabled one |
 | [test9004](test9004) | C5: `alt-svc` requires `http` | any build without HTTP (`!http`) | `curl --alt-svc ...` fails the same way |
+| [test9005](test9005) | C6, silent case: `form-api` requires `mime` | any build without MIME (`!Mime`) | `curl --form ...` fails with errorcode 27 and `curl: (27) Out of memory` |
 
 Each file is a normal curl test (`tests/data/testNNNN` format, see
 [FILEFORMAT.md](https://github.com/curl/curl/blob/curl-8_17_0/docs/tests/FILEFORMAT.md)),
-numbered 9001-9004, clear of curl's own range (currently up to `test4001`) so they
+numbered 9001 and up, clear of curl's own range (currently up to `test4001`) so they
 cannot collide with a future curl release. The `<features>` tag means each test
 skips itself automatically on a build where it does not apply, the same mechanism
 curl's own tests use, so they slot into the existing suite rather than needing
@@ -60,6 +63,28 @@ HSTS or alt-svc (we looked for one — `grep -rn "CURL_DISABLE_HSTS" src/*.c src
 finds nothing — the CLI layer does not special-case them, it just finds the feature
 missing from the flags table and uses this one shared message).
 
+test9005 was written in D11 round 1, with the prompt template in
+[docs/coverage-criterion.md](../../docs/coverage-criterion.md), and its expected output
+was also copied from a real run:
+
+```sh
+# C6, silent case - built with --disable-mime only
+./configure --without-libpsl --with-openssl --disable-mime
+# configure output: "whether to support the MIME API... no" and
+#                   "whether to support the form API... no" (no warning about it)
+make -C lib && make -C src
+./src/curl --form "field=value" http://127.0.0.1:47/
+# -> exit 27, stderr: curl: (27) Out of memory
+```
+
+The error comes before curl tries to connect, so the test uses `%NOLISTENPORT` (a port
+nothing listens on) and needs no test server. The message is misleading: memory is not
+the problem, MIME is simply not built in. In `src/tool_formparse.c`, `tool2curlmime()`
+calls `curl_mime_init()`, which in a MIME-disabled build is a stub that always returns
+NULL (`lib/mime.c`), and the tool reads that NULL as a failed memory allocation. See
+[docs/overlooked-interactions.md](../../docs/overlooked-interactions.md) for the full
+trace.
+
 ## How these were run and verified
 
 Each test was copied into `systems/curl/tests/data/` and run for real with curl's
@@ -71,7 +96,14 @@ cd systems/curl/tests
 perl runtests.pl -a -n 9001       # against a --enable-ldaps build (LDAP still absent)   -> OK
 perl runtests.pl -a -n 9002       # against a --without-ssl build                        -> OK
 perl runtests.pl -a -n 9003 9004  # against a --disable-http build                       -> OK OK
+perl runtests.pl -a -n 9005       # against a --disable-mime build                       -> OK
+perl runtests.pl -a -n 9005       # against a --disable-mime --disable-http build        -> OK
+perl runtests.pl -a -n 9005       # against a normal build (MIME on)                     -> SKIPPED
 ```
+
+The second test9005 run matters because some covering-array rows with MIME off also
+have HTTP off (for example ca-04 and ca-10). The test still passes there, because the
+error happens while curl builds the form, before it looks at the URL's protocol.
 
 We also checked the opposite direction, that the `<features>` tag correctly skips
 each test on a build where the constraint does not apply, using the `--enable-ldaps`
@@ -97,18 +129,17 @@ file(s) from this folder into `systems/curl/tests/data/`, and run
 For the before/after coverage impact of adding these tests, see
 [before-after.md](before-after.md).
 
-## Not covered here: C2 and C6
+## Not covered here: C2, and the error case of C6
 
-C2 ("a TLS backend is required") and C6 ("`form-api` requires `mime`") are not in
-this set, for different reasons:
+C2 ("a TLS backend is required") and the error case of C6 ("`form-api` requires
+`mime`") are not in this set:
 
 - **C2 is always a `configure`-time error.** `configure` stops before a binary even
   exists, so there is nothing for a `curl`-level test like these to run against. It
   would need a different kind of test, one that runs `configure` itself and checks its
   exit code and output.
 - **C6 depends on how it is asked for.** Requesting `--enable-form-api` together with
-  `--disable-mime` is a `configure` error, like C2. But `--disable-mime` alone is
-  silent: `configure` succeeds and quietly leaves the form API out. That silent case
-  produces a real binary and could get a test of its own (the form API is a libcurl
-  function, so it would be a libcurl test rather than a `curl` command-line test). This
-  is a reasonable next step.
+  `--disable-mime` is a `configure` error, like C2, so the same applies. But
+  `--disable-mime` alone is silent: `configure` succeeds and quietly leaves the form
+  API out. That silent case produces a real binary and is now covered by test9005,
+  as a `curl` command-line test.
