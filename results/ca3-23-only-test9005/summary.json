@@ -1,0 +1,72 @@
+{
+  "name": "ca3-23-only-test9005",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-16 12:58",
+  "configure_flags": "--without-libpsl --enable-http --enable-ftp --enable-smtp --disable-imap --disable-pop3 --enable-telnet --enable-tftp --disable-dict --disable-mqtt --enable-ldap --disable-ldaps --disable-proxy --disable-cookies --disable-http-auth --disable-mime --disable-form-api --disable-alt-svc --disable-hsts --disable-ipv6 --disable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --without-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 48
+  },
+  "tests": {
+    "selection": "9005",
+    "runtests_exit": 1,
+    "seconds": 1,
+    "ran": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "failed_tests": [
+      "9005"
+    ],
+    "skip_reasons": {}
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2 nghttp2/1.68.0",
+    "protocols": [
+      "file",
+      "ftp",
+      "ftps",
+      "gopher",
+      "gophers",
+      "http",
+      "https",
+      "ipfs",
+      "ipns",
+      "ldap",
+      "rtsp",
+      "smb",
+      "smbs",
+      "smtp",
+      "smtps",
+      "telnet",
+      "tftp",
+      "ws",
+      "wss"
+    ],
+    "features": [
+      "AsynchDNS",
+      "HTTP2",
+      "Largefile",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 2958,
+    "lines_total": 45105,
+    "lines_percent": 6.6,
+    "functions_covered": 240,
+    "functions_total": 2252,
+    "functions_percent": 10.7,
+    "branches_covered": 1002,
+    "branches_total": 28333,
+    "branches_percent": 3.5
+  }
+}

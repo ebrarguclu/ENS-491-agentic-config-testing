@@ -42,9 +42,9 @@ Open `results/coverage-statistics.md` and stay on the results table.
 | 1 | existing | default | 67.53% | 46.49% |
 | 2 | existing + new | default | 67.53% | 46.49% |
 | 3 | existing | 2-way (10) | 65.10% | 46.74% |
-| 4 | existing + new | 2-way (10) | 65.11% | 46.76% |
+| 4 | existing + new | 2-way (10) | 65.12% | 46.76% |
 | 3 | existing | 3-way (27) | 67.38% | 50.12% |
-| 4 | existing + new | 3-way (27) | 67.39% | 50.14% |
+| 4 | existing + new | 3-way (27) | 67.40% | 50.14% |
 
 What to point out:
 
@@ -52,16 +52,16 @@ What to point out:
   plus 588 more, and its branch coverage is 50.1% against 46.5%.
 - **The 2-way array covers a bit less than the default**, because in each row about half
   of the options are off, and every option that is off also skips its tests.
-- **The new tests add almost nothing:** +0 lines on the default, +7 on the 2-way array,
-  +5 on the 3-way array. They were written to check our constraints, not to reach
-  uncovered code. That is the reason for D11.
+- **The new tests add almost nothing:** the 5 tests (D7's 4 and test9005) add +0 lines
+  on the default, +11 on the 2-way array, +9 on the 3-way array. The D7 tests were
+  written to check our constraints, not to reach uncovered code. That is the reason for
+  D11.
 - **HTTP on with HTTP authentication off** makes 37 to 99 tests fail instead of being
   skipped, in all 7 such configurations of the 3-way array. The existing tests do not
   declare that they need HTTP authentication.
 - All runs were made on the same Mac.
 
-If test9005's runs are finished before the demo, the "existing + new" rows include it.
-Otherwise they show the 4 tests of D7 only, and we say so.
+The "existing + new" rows include test9005.
 
 ## 4. The overlooked interaction
 
@@ -92,6 +92,13 @@ Open `docs/coverage-criterion.md`, then `tests/generated/README.md` and
   - It expects exit code 27 and `curl: (27) Out of memory`, copied from a real run.
 - Checked on real builds (see the README): it passes on MIME-off builds and is skipped
   on a normal build.
+- **What the covering arrays found:** on all 38 configurations it was skipped on the 22
+  builds with MIME. Of the 16 without MIME, it passed on the 9 with `verbose` on and
+  failed on the 7 with `verbose` off, where curl prints only `curl: (27) Error`. So the
+  message depends on three options together. The 3 builds the test was checked on all
+  had `verbose` on; the covering arrays built the combination nobody picked by hand.
+  The fix (add `verbose-strings` to `<features>`, as 10 of curl's own tests do) comes
+  after the demo. Details: `results/coverage-statistics.md`.
 
 ## 6. Next steps and questions
 

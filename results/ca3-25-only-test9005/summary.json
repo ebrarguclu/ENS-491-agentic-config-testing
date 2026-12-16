@@ -1,0 +1,64 @@
+{
+  "name": "ca3-25-only-test9005",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-16 13:00",
+  "configure_flags": "--without-libpsl --enable-http --enable-ftp --enable-smtp --disable-imap --enable-pop3 --disable-telnet --enable-tftp --disable-dict --disable-mqtt --enable-ldap --disable-ldaps --disable-proxy --enable-cookies --enable-http-auth --disable-mime --disable-form-api --disable-alt-svc --disable-hsts --enable-ipv6 --disable-verbose --without-ssl --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 46
+  },
+  "tests": {
+    "selection": "9005",
+    "runtests_exit": 1,
+    "seconds": 1,
+    "ran": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "failed_tests": [
+      "9005"
+    ],
+    "skip_reasons": {}
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV zlib/1.2.12 nghttp2/1.68.0",
+    "protocols": [
+      "file",
+      "ftp",
+      "gopher",
+      "http",
+      "ipfs",
+      "ipns",
+      "ldap",
+      "pop3",
+      "rtsp",
+      "smtp",
+      "tftp",
+      "ws"
+    ],
+    "features": [
+      "AsynchDNS",
+      "HTTP2",
+      "IPv6",
+      "Largefile",
+      "libz",
+      "threadsafe",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 2802,
+    "lines_total": 41558,
+    "lines_percent": 6.7,
+    "functions_covered": 219,
+    "functions_total": 2082,
+    "functions_percent": 10.5,
+    "branches_covered": 958,
+    "branches_total": 26760,
+    "branches_percent": 3.6
+  }
+}

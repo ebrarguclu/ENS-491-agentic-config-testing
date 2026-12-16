@@ -1,0 +1,60 @@
+{
+  "name": "ca-08-only-test9005",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-16 12:31",
+  "configure_flags": "--without-libpsl --disable-http --disable-ftp --disable-smtp --disable-imap --disable-pop3 --disable-telnet --disable-tftp --enable-dict --disable-mqtt --enable-ldap --enable-ldaps --disable-proxy --disable-cookies --enable-http-auth --enable-mime --enable-form-api --enable-alt-svc --disable-hsts --disable-ipv6 --disable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --without-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 49
+  },
+  "tests": {
+    "selection": "9005",
+    "runtests_exit": 1,
+    "seconds": 0,
+    "ran": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 1,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has Mime support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2",
+    "protocols": [
+      "dict",
+      "file",
+      "gopher",
+      "gophers",
+      "ldap",
+      "ldaps",
+      "smb",
+      "smbs"
+    ],
+    "features": [
+      "AsynchDNS",
+      "Largefile",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 882,
+    "lines_total": 31192,
+    "lines_percent": 2.8,
+    "functions_covered": 79,
+    "functions_total": 1686,
+    "functions_percent": 4.7,
+    "branches_covered": 269,
+    "branches_total": 20100,
+    "branches_percent": 1.3
+  }
+}

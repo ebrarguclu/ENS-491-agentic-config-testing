@@ -1,0 +1,55 @@
+{
+  "name": "ca3-04-only-test9005",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2026-12-16 12:37",
+  "configure_flags": "--without-libpsl --disable-http --disable-ftp --enable-smtp --disable-imap --disable-pop3 --enable-telnet --enable-tftp --disable-dict --enable-mqtt --disable-ldap --enable-ldaps --enable-proxy --enable-cookies --disable-http-auth --enable-mime --disable-form-api --disable-alt-svc --enable-hsts --disable-ipv6 --disable-verbose --without-ssl --without-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 45
+  },
+  "tests": {
+    "selection": "9005",
+    "runtests_exit": 1,
+    "seconds": 1,
+    "ran": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 1,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has Mime support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV",
+    "protocols": [
+      "file",
+      "gopher",
+      "mqtt",
+      "smtp",
+      "telnet",
+      "tftp"
+    ],
+    "features": [
+      "AsynchDNS",
+      "Largefile",
+      "threadsafe",
+      "UnixSockets"
+    ]
+  },
+  "coverage": {
+    "lines_covered": 815,
+    "lines_total": 31715,
+    "lines_percent": 2.6,
+    "functions_covered": 68,
+    "functions_total": 1692,
+    "functions_percent": 4.0,
+    "branches_covered": 257,
+    "branches_total": 20574,
+    "branches_percent": 1.2
+  }
+}
