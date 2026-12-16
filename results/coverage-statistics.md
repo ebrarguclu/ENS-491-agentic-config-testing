@@ -20,17 +20,27 @@ one run covered it (`scripts/config_tools.py merge`).
 | 1 | existing | default | 1 | 37,186 / 55,069 (67.53%) | 2,158 / 2,666 (80.95%) | 19,506 / 41,953 (46.49%) |
 | 2 | existing + new | default | 1 | 37,186 / 55,069 (67.53%) | 2,158 / 2,666 (80.95%) | 19,506 / 41,953 (46.49%) |
 | 3 | existing | 2-way covering array | 10 | 36,441 / 55,980 (65.10%) | 2,110 / 2,670 (79.03%) | 20,404 / 43,651 (46.74%) |
-| 4 | existing + new | 2-way covering array | 10 | 36,448 / 55,980 (65.11%) | 2,110 / 2,670 (79.03%) | 20,410 / 43,651 (46.76%) |
+| 4 | existing + new | 2-way covering array | 10 | 36,452 / 55,980 (65.12%) | 2,110 / 2,670 (79.03%) | 20,412 / 43,651 (46.76%) |
 | 3 | existing | 3-way covering array | 27 | 37,774 / 56,061 (67.38%) | 2,167 / 2,671 (81.13%) | 22,643 / 45,176 (50.12%) |
-| 4 | existing + new | 3-way covering array | 27 | 37,779 / 56,061 (67.39%) | 2,167 / 2,671 (81.13%) | 22,649 / 45,176 (50.14%) |
+| 4 | existing + new | 3-way covering array | 27 | 37,783 / 56,061 (67.40%) | 2,167 / 2,671 (81.13%) | 22,650 / 45,176 (50.14%) |
 
 The totals differ between rows because each build compiles different code: a set of
 configurations that turns more options on and off compiles more lines in total.
 
 - **The existing tests are curl's own test suite**, about 1,890 tests.
-- **The new tests are the 4 tests written with AI in D7** ([test9001 to
-  test9004](../tests/generated/README.md)), one for each always-silent constraint.
-  The tests of D11, aimed at uncovered code, do not exist yet.
+- **The new tests are the 5 tests written with AI so far** ([tests/generated/](../tests/generated/README.md)):
+  - test9001 to test9004 (D7), one for each always-silent constraint;
+  - test9005 (D11, round 1), for the interaction found in
+    [docs/overlooked-interactions.md](../docs/overlooked-interactions.md): `--form` on a
+    build without MIME.
+
+What each set of new tests adds, in lines (branches in brackets):
+
+| Configurations | D7 tests (9001-9004) | D11 test (9005) | All new tests |
+|---|---|---|---|
+| default | +0 | +0 | +0 |
+| 2-way covering array | +7 (+6) | +4 (+2) | +11 (+8) |
+| 3-way covering array | +5 (+6) | +4 (+1) | +9 (+7) |
 
 ## What the numbers show
 
@@ -50,25 +60,53 @@ configurations that turns more options on and off compiles more lines in total.
 
 ### The new tests add almost nothing
 
-- **Default configuration:** +0. All 4 tests are skipped there, because each one needs
-  a feature that is off (`ldap`, TLS or HTTP), and the default configuration has
+- **Default configuration:** +0. All 5 tests are skipped there, because each one needs
+  a feature that is off (`ldap`, TLS, HTTP or MIME), and the default configuration has
   everything on.
-- **2-way covering array:** +7 lines, +6 branches. Task A estimated +4 branches with
-  its own method; branch counts across different builds are approximate.
-- **3-way covering array:** +5 lines, +6 branches.
-- **Where the added lines are:** All of them are in curl's command-line tool
-  (`src/tool_getparam.c` and `src/tool_helpers.c`), in the error path for an option
-  whose feature is not built in. See [task-a-results.md](task-a-results.md).
+- **2-way covering array:** +11 lines, +8 branches. Task A estimated +4 branches for
+  the D7 tests with its own method; branch counts across different builds are
+  approximate.
+- **3-way covering array:** +9 lines, +7 branches.
+- **Where the added lines are:**
+  - D7 tests: in curl's command-line tool (`src/tool_getparam.c` and
+    `src/tool_helpers.c`), in the error path for an option whose feature is not built
+    in. See [task-a-results.md](task-a-results.md).
+  - test9005: 3 lines in `lib/mime.c` (the replacement functions used when MIME is not
+    built in) and 1 line in `src/tool_formparse.c` (the line that reports "out of
+    memory").
 - **Why the gain is small:** These tests were written to check our constraints, not to
   reach uncovered code. Raising coverage is the goal of D11
   ([docs/coverage-criterion.md](../docs/coverage-criterion.md)).
 
-### The new tests run exactly where they should
+### The D7 tests run exactly where they should
 
-On the 27 configurations of the 3-way array, the 4 tests ran 53 times and passed every
-time. Each one was skipped exactly where its constraint does not apply (0 differences
-from what the configuration files predict). On the 2-way array: 22 runs, all passed
-([task-a-results.md](task-a-results.md)).
+On the 27 configurations of the 3-way array, the 4 D7 tests ran 53 times and passed
+every time. Each one was skipped exactly where its constraint does not apply (0
+differences from what the configuration files predict). On the 2-way array: 22 runs,
+all passed ([task-a-results.md](task-a-results.md)).
+
+### test9005 fails where a third option is off
+
+test9005 was run alone on all 38 configurations (default, 2-way, 3-way). It was
+skipped on the 22 builds with MIME, as it should be. On the 16 builds without MIME:
+
+| `verbose` | Builds | Result | curl's message |
+|---|---|---|---|
+| enabled | 9 (`ca-01`, `ca-04`, `ca-05`, `ca3-01`, `ca3-07`, `ca3-08`, `ca3-12`, `ca3-19`, `ca3-20`) | passed | `curl: (27) Out of memory` |
+| disabled | 7 (`ca-09`, `ca-10`, `ca3-06`, `ca3-13`, `ca3-21`, `ca3-23`, `ca3-25`) | **failed** | `curl: (27) Error` |
+
+- **Why:** With `verbose` off, curl leaves out its error messages to save space, and
+  every error is reported as just "Error" (`curl_easy_strerror()` in
+  `lib/strerror.c`). The exit code is still 27.
+- **What it means:** The message depends on three options together: MIME off, the form
+  API off and `verbose` off. test9005 was checked on 3 builds before it was added, all
+  with `verbose` on, so this did not show. The covering arrays found it because they
+  also build combinations nobody picked by hand.
+- **The fix:** add `verbose-strings` to the test's `<features>`, as 10 of curl's own
+  tests do. The test then runs only where the message can appear. This will be done
+  after the 16 December demo.
+- **Coverage:** The failing runs still ran the same code, so the numbers above do not
+  change.
 
 ### The HTTP authentication interaction shows up again
 
@@ -92,7 +130,8 @@ All runs on the same Mac (`Darwin arm64`, lcov 2.6, `curl-8_17_0`).
 | 1 | `results/default/` | D10, 25 November |
 | 3, 2-way | `results/ca-01/` to `ca-10/` | D10, 24-25 November |
 | 3, 3-way | `results/ca3-01/` to `ca3-27/` | 15-16 December (2 hours) |
-| 2, 4 | the same runs, plus `results/<name>-only-generated/`: only the 4 new tests on the same configuration | 9 December (2-way), 15-16 December (default, 3-way) |
+| 2, 4 | the same runs, plus `results/<name>-only-generated/`: only the 4 D7 tests on the same configuration | 9 December (2-way), 15-16 December (default, 3-way) |
+| 2, 4 | and `results/<name>-only-test9005/`: only test9005 on the same configuration | 16 December |
 
 - **How statistics 2 and 4 were made:** The run of the existing tests was combined
   with a run of only the new tests on the same configuration.
@@ -114,7 +153,7 @@ for i in $(seq -w 1 27); do
   scripts/run_config.sh models/configs/covering-array-3way/ca3-$i.yaml
 done
 
-# statistics 2 and 4: only the 4 new tests on the same configurations
+# statistics 2 and 4: only the 4 D7 tests on the same configurations
 cp tests/generated/test900{1,2,3,4} systems/curl/tests/data/
 scripts/run_config.sh models/configs/default-only-generated.yaml 9001 9002 9003 9004
 for i in $(seq -w 1 27); do
@@ -122,10 +161,22 @@ for i in $(seq -w 1 27); do
 done
 rm systems/curl/tests/data/test900{1,2,3,4}
 
+# statistics 2 and 4: only test9005 on default, 2-way and 3-way
+cp tests/generated/test9005 systems/curl/tests/data/
+for c in models/configs/default-only-test9005.yaml models/configs/covering-array-only-test9005/*.yaml \
+         models/configs/covering-array-3way-only-test9005/*.yaml; do
+  scripts/run_config.sh $c 9005
+done
+rm systems/curl/tests/data/test9005
+
 # combined numbers
 python3 scripts/config_tools.py merge combined-default-plus-generated results/default results/default-only-generated
 python3 scripts/config_tools.py merge combined-covering-array results/ca-??
 python3 scripts/config_tools.py merge combined-covering-array-plus-generated results/ca-?? results/ca-??-only-generated
 python3 scripts/config_tools.py merge combined-covering-array-3way results/ca3-??
 python3 scripts/config_tools.py merge combined-covering-array-3way-plus-generated results/ca3-?? results/ca3-??-only-generated
+# with all new tests (the numbers in the results table)
+python3 scripts/config_tools.py merge combined-default-plus-all-new results/default results/default-only-generated results/default-only-test9005
+python3 scripts/config_tools.py merge combined-covering-array-plus-all-new results/ca-?? results/ca-??-only-generated results/ca-??-only-test9005
+python3 scripts/config_tools.py merge combined-covering-array-3way-plus-all-new results/ca3-?? results/ca3-??-only-generated results/ca3-??-only-test9005
 ```

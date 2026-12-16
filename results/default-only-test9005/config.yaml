@@ -1,0 +1,4 @@
+name: default-only-test9005
+system: curl
+values:
+  tls: openssl
