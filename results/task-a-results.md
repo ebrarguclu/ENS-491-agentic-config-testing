@@ -44,7 +44,7 @@ configuration files before the runs, and the result matched exactly:
 | ca-09 | 9002 | 9001, 9003, 9004 |
 | ca-10 | 9001, 9003, 9004 | 9002 |
 
-In total the new tests ran 22 times and passed 22 times. No existing test changed from
+In total the new tests ran 20 times and passed 20 times. No existing test changed from
 passing to failing.
 
 ## What the new tests add
@@ -104,9 +104,10 @@ Test 1510 still fails in `ca-07` and `ca-09`; we have not looked into it.
 
 ## What this means
 
-- The 4 tests do what they were written for: they run exactly where their constraint
-  applies, and pass. Together they check 4 of our 6 constraints, where curl's own tests
-  check none.
+- The 4 tests run exactly on the builds their `<features>` line asks for, and pass. They
+  check what curl says when the feature of C1, C3, C4 or C5 is missing. They do not check
+  that the feature was asked for and silently dropped: that really happened in 6 of the 20
+  runs.
 - They add very little coverage: 0 to 7 lines per configuration and 7 lines over the
   whole covering array. They were written to check constraints, not to reach uncovered
   code.

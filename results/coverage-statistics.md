@@ -54,9 +54,10 @@ What each set of new tests adds, in lines (branches in brackets):
   half of the options are off, and every option that is off also skips the tests that
   need it ([d10-results.md](d10-results.md)). With 27 rows, the 3-way array also has
   rows where most options are on. For example, `ca3-16` runs 1,415 tests.
-- **Code only the covering arrays reach:** Most of the 588 lines are code that only
-  runs when a feature is off: `lib/md5.c` (150 lines) and `lib/curl_sha512_256.c`
-  (87 lines), as in D10.
+- **Code only the covering arrays reach:** 540 of the 588 lines are not compiled in the
+  default build at all. The two files with the most extra lines are `lib/md5.c` (150) and
+  `lib/curl_sha512_256.c` (87), as in D10, together 40% of the 588. The rest is spread
+  over many files.
 
 ### The new tests add almost nothing
 
@@ -78,14 +79,18 @@ What each set of new tests adds, in lines (branches in brackets):
   reach uncovered code. Raising coverage is the goal of D11
   ([docs/coverage-criterion.md](../docs/coverage-criterion.md)).
 
-### The D7 tests run exactly where they should
+### The D7 tests run exactly where their `<features>` line says
 
 On the 27 configurations of the 3-way array, the 4 D7 tests ran 53 times and passed
-every time. Each one was skipped exactly where its constraint does not apply (0
-differences from what the configuration files predict). On the 2-way array: 22 runs,
+every time. Each one ran exactly on the builds its `<features>` line asks for (0
+differences from what the configuration files predict). On the 2-way array: 20 runs,
 all passed ([task-a-results.md](task-a-results.md)).
 
-### test9005 fails where a third option is off
+The tests check what curl says when a feature is missing, not that it was asked for and
+silently dropped. The constraint was really broken in 6 of the 20 runs on the 2-way array
+and in 29 of the 53 runs on the 3-way array.
+
+### test9005 fails where `verbose` is off
 
 test9005 was run alone on all 38 configurations (default, 2-way, 3-way). It was
 skipped on the 22 builds with MIME, as it should be. On the 16 builds without MIME:
@@ -98,10 +103,11 @@ skipped on the 22 builds with MIME, as it should be. On the 16 builds without MI
 - **Why:** With `verbose` off, curl leaves out its error messages to save space, and
   every error is reported as just "Error" (`curl_easy_strerror()` in
   `lib/strerror.c`). The exit code is still 27.
-- **What it means:** The message depends on three options together: MIME off, the form
-  API off and `verbose` off. test9005 was checked on 3 builds before it was added, all
-  with `verbose` on, so this did not show. The covering arrays found it because they
-  also build combinations nobody picked by hand.
+- **What it means:** The message depends on two options together: `mime` and `verbose`.
+  The form API was off in all 16 builds, because C6 forbids it without MIME, but it does
+  not matter: `--form` calls the MIME functions directly. test9005 was checked on 3
+  builds before it was added, all with `verbose` on, so this did not show. The covering
+  arrays found it because they also build combinations nobody picked by hand.
 - **The fix:** add `verbose-strings` to the test's `<features>`, as 10 of curl's own
   tests do. The test then runs only where the message can appear. This will be done
   after the 16 December demo.

@@ -109,7 +109,8 @@ covered it ([scripts/config_tools.py](../scripts/config_tools.py) `merge`).
 | What is guaranteed | every **pair** of option values appears in at least one configuration | every **triple** of option values appears in at least one configuration |
 | Configurations | **10** (`ca-01` to `ca-10`) | **27** (`ca3-01` to `ca3-27`) |
 | Combinations to cover | 923 | 12,280 |
-| Rows that hit a silent constraint | 6 of 10 | 15 of 27 |
+| Rows that hit a silent constraint of our model (C1, C3, C4, C5) | 6 of 10 | 15 of 27 |
+| Rows whose build misses something we asked for, counting the rules our model does not have yet ([section 6](#6-limitations)) | 7 of 10 | 16 of 27 |
 | Files | [models/configs/covering-array/](../models/configs/covering-array/) | [models/configs/covering-array-3way/](../models/configs/covering-array-3way/) |
 
 - **Tool:** Microsoft's PICT (v3.7.4), open source. Input:
@@ -177,10 +178,13 @@ builds that turns options both on and off compiles more lines in total.
 - The 3-way array covers **every line the default covers, plus 588 more**, and every
   line the 2-way array covers, plus 1,333 more.
 - Branch coverage: **50.1%** for the 3-way array, 46.5% for the default.
-- Most of the 588 lines run only when a feature is **off**: `lib/md5.c` (150 lines) and
-  `lib/curl_sha512_256.c` (87 lines) contain curl's own MD5 and SHA-512/256 code, which
-  is used only when curl is built without OpenSSL. The default build can never reach
-  them.
+- **540 of the 588 lines are not compiled in the default build at all**, so no test can
+  reach them there. The other 48 are compiled in the default build, but its tests do not
+  reach them.
+- The two files with the most extra lines are `lib/md5.c` (150) and
+  `lib/curl_sha512_256.c` (87), together 237 lines (40%). They contain curl's own MD5 and
+  SHA-512/256 code, which is used only when curl is built without OpenSSL. The rest is
+  spread over many files.
 
 ### Finding 2: the 2-way array covers less than the default
 
@@ -252,11 +256,14 @@ Details and commands to reproduce: [results/coverage-statistics.md](../results/c
 [tests/existing/stage2-analysis.md](../tests/existing/stage2-analysis.md): none of
 curl's ~1,890 tests checks any of our 6 constraints across builds.
 
-| Constraint | Checked by a test now? |
+| Constraint | What our tests check now |
 |---|---|
-| C1, C3, C4, C5 | yes: test9001 to test9004 (D7) |
-| C6, silent case | yes: test9005 (D11, round 1) |
-| C2 | no: it stops `configure`, so there is no curl to test; it needs a different kind of test |
+| C1, C3, C4, C5 | test9001 to test9004 (D7): what curl says when the feature is missing |
+| C6, silent case | test9005 (D11, round 1): what curl says when the feature is missing |
+| C2 | nothing: it stops `configure`, so there is no curl to test; it needs a different kind of test |
+
+These tests do **not** check that a feature was asked for and then silently dropped. For
+example, test9001 runs on every build without LDAP, whether or not LDAPS was asked for.
 
 ### 4.3 C6's silent case: a misleading error
 
@@ -284,8 +291,9 @@ test9005 was run alone on all 38 configurations:
 - With `verbose` off, curl leaves out its error messages to save space and reports every
   error as just "Error" (`curl_easy_strerror()` in `lib/strerror.c`). The exit code is
   still 27.
-- So the message depends on **three options together**: MIME off, the form API off and
-  `verbose` off.
+- So the message depends on **two options together**: `mime` and `verbose`. The form API
+  was off in all 16 builds, because C6 forbids it without MIME, but it does not matter:
+  `--form` calls the MIME functions directly.
 - test9005 had been checked on 3 builds before it was added, all with `verbose` on. The
   covering arrays found the problem because they also build combinations nobody picks
   by hand.
@@ -315,11 +323,14 @@ Where they ran:
 
 | Test set | Configurations | Runs | Passed |
 |---|---|---|---|
-| test9001-9004 | 2-way | 22 | 22 |
+| test9001-9004 | 2-way | 20 | 20 |
 | test9001-9004 | 3-way | 53 | 53 |
 | test9005 | default, 2-way, 3-way | 16 | 9 (see 4.4) |
 
-Every test was skipped exactly where its constraint does not apply.
+Every test ran exactly on the builds its `<features>` line asks for. That is not the same
+as the constraint being broken there: of the test9001-9004 runs, the constraint was really
+broken (the feature was asked for and silently dropped) in 6 of 20 on the 2-way array and
+29 of 53 on the 3-way array.
 
 ### The D11 coverage criterion
 
@@ -344,6 +355,21 @@ written with it.
 
 ## 6. Limitations
 
+- **Our model misses some silent rules.** In curl's code, `cookies`, `http-auth` and
+  `form-api` are also turned off when `http` is off (`lib/curl_setup.h`, lines 287-298),
+  and `mime` is only compiled if at least one of `http`, `smtp` and `imap` is on
+  (`lib/mime.h`, line 136). None of these is in our 6 constraints.
+- **The covering arrays cover fewer combinations in the real builds than on paper.** All
+  37 configurations built, but only 3 of 10 (2-way) and 11 of 27 (3-way) contain
+  everything we asked for. `verify` reads the configuration files, not the builds.
+  Counting what is really in the builds, with the missing rules above included:
+
+  | Array | Combinations that are possible | Really covered | Not covered |
+  |---|---|---|---|
+  | 2-way, pairs | 916 | 876 | 40 |
+  | 3-way, triples | 12,012 | 11,402 | 610 |
+
+  The coverage percentages in section 3 are measured on the real builds and do not change.
 - **The default configuration cannot show a gain** from tests for silent constraints,
   because nothing is off in the default build.
 - **Branch totals across different builds are approximate.** The same `if` can be
