@@ -54,6 +54,19 @@ this once by hand on the Linux machine and put the files back afterwards.
 | E2: no HTTP | `--disable-http` (Linux) | No http, https, rtsp, ipfs, ipns, ws or wss | 0 | effect |
 | E3: no FTP | `--disable-ftp`, then `runtests.pl 100` (macOS) | ftp and ftps gone. Test 100: *"SKIPPED: curl lacks ftp server support"* | 0 | effect |
 
+Rules C7 to C10 were added in January 2027. They are not written in `configure.ac` but in
+curl's own code, so `configure` prints nothing about them. We found them by compiling
+curl's library with [scripts/scan_constraints.py](../scripts/scan_constraints.py), and
+then built one real configuration for each (macOS,
+[configs/silent-rules/](configs/silent-rules/)):
+
+| Rule | What we asked for | What was built | Exit | Behaviour |
+|---|---|---|---|---|
+| C7: cookies need HTTP | HTTP off, cookies on | no cookies | 0 | silent |
+| C8: HTTP authentication needs HTTP | HTTP off, HTTP authentication on | no HTTP authentication | 0 | silent |
+| C9: form API needs HTTP | HTTP off, form API on | no form API | 0 | silent |
+| C10: MIME needs HTTP, SMTP or IMAP | all three off, MIME on | no MIME | 0 | silent |
+
 ## What we learned
 
 These are exactly the hidden behaviours our project is looking for. Each of them would
@@ -62,7 +75,7 @@ really built.
 
 ### Silent rules are common
 
-Of the 6 rules, C1, C3, C4 and C5 are always silent. C6 depends on how it is asked for:
+Of the 10 rules, C1, C3, C4, C5 and C7 to C10 are always silent. C6 depends on how it is asked for:
 asking for the form API explicitly with MIME off is an error, but leaving the form API at
 its default drops it silently. C2 is always an error. In every silent case, the build
 succeeds but does not contain what was asked for.
