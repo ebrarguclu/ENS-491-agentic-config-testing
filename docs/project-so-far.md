@@ -2,7 +2,8 @@
 
 ENS 491: Agentic AI for Detecting and Testing Configuration Option Interactions
 
-Safiye Nur Narman, Fethiye Ebrar Güçlü, Rana Keleş. 28 December 2026.
+Safiye Nur Narman, Fethiye Ebrar Güçlü, Rana Keleş. 28 December 2026. Step 11 was added on
+2 January 2027.
 
 This page tells what we did from the beginning until now, in order. After the 16 December
 demo, our advisor's questions made us check our work again, and we found mistakes. Each
@@ -21,7 +22,8 @@ mistake is explained in the step where we made it, in a box like this:
 | 7 | Ran the 10 configurations | no, but we did not explain the result well |
 | 8 | Generated 27 configurations (3-way) and measured the four coverage statistics | **yes**: the percentages were not comparable |
 | 9 | Found an overlooked interaction and wrote a fifth test | **yes**: the test is too narrow |
-| 10 | Where we are now, and our plan | |
+| 10 | Where we were on 28 December, and our plan | |
+| 11 | What we corrected after the meeting (2 January 2027) | |
 
 ---
 
@@ -402,7 +404,9 @@ Details: [the interaction](overlooked-interactions.md),
 
 ---
 
-## Step 10. Where we are now
+## Step 10. Where we were on 28 December
+
+Step 11 tells what we did after the meeting.
 
 ### What we can say with confidence
 
@@ -440,3 +444,34 @@ None of this has been done yet. We would like to agree on it with our advisor fi
    [test case-aware covering arrays](https://research.sabanciuniv.edu/id/eprint/19352).
 3. Should we keep both the 2-way and the 3-way array?
 4. When should we stop asking the AI for new tests?
+
+---
+
+## Step 11. What we corrected after the meeting
+
+- **The model is complete for the silent rules we can search for.** It has 10 rules now. A
+  script compiled curl for every two options and found no other rule.
+- **Both arrays were made again with all the rules:** 10 configurations for 2-way, 30 for
+  3-way.
+- **Every build is checked.** All 40 contain everything we asked for. All 916 possible pairs
+  and all 12,012 possible triples were really built.
+- **The silent rules are broken separately**, in 8 extra configurations.
+- **test9005 is corrected.** It runs only where `verbose` is on.
+- **Coverage is calculated as our advisor showed us:** the lines that ran in at least one
+  build, divided by the lines compiled in at least one build. This is used instead of the
+  "common total" of step 8.
+
+| Tests | Configurations | Lines covered | Line coverage | Branch coverage |
+|---|---|---|---|---|
+| existing | default | 37,193 | 67.54% | 46.51% |
+| existing + new | default | 37,193 | 67.54% | 46.51% |
+| existing | 2-way | 37,646 | 67.22% | 48.85% |
+| existing + new | 2-way | 37,655 | 67.24% | 48.87% |
+| existing | 3-way | 37,684 | 67.22% | 50.83% |
+| existing + new | 3-way | 37,693 | 67.24% | 50.85% |
+
+**Still to do:** use AI to write tests for code that no test covers yet. The new tests still
+add only 9 lines.
+
+Details: [coverage statistics](../results/coverage-statistics.md),
+[how the arrays were made](../models/covering-array/README.md)

@@ -17,6 +17,11 @@ two small jobs live here.
       Combines the coverage of several runs into results/<name>/: a line or branch counts
       as covered if any of the runs covered it.
 
+  config_tools.py check-build <run-dir> [<run-dir> ...]
+      Compares what each configuration asked for with what is really in the finished
+      build, and lists the differences. Exits non-zero if there are any. This is how a
+      feature that curl silently left out is found.
+
   config_tools.py check-full <model.yaml> <config.yaml> [<config.yaml> ...]
       Checks that each configuration is full (schema.md): every option in the model has
       a value, and none of them is "auto". Exits non-zero and lists what is missing or
@@ -155,6 +160,53 @@ def parse_version(path):
     }
 
 
+# Where each option shows in a finished build: in `curl --version` (protocols or features)
+# or in curl's own feature list, src/curlinfo. "mime-code" is added by run_config.sh.
+IN_PROTOCOLS = ("http", "ftp", "smtp", "imap", "pop3", "telnet", "tftp", "dict", "mqtt",
+                "ldap", "ldaps")
+IN_FEATURES = {"alt-svc": "alt-svc", "hsts": "HSTS", "ipv6": "IPv6", "zlib": "libz", "tls": "SSL"}
+IN_CURLINFO = {"proxy": "proxy", "cookies": "cookies", "http-auth": "HTTP-auth",
+               "form-api": "form-api", "verbose": "verbose-strings", "mime": "mime-code"}
+
+
+def built_values(results):
+    """The real value of every option in the finished build, or None for runs made before
+    run_config.sh saved curlinfo.txt."""
+    version, info = parse_version(results / "curl_version.txt"), results / "curlinfo.txt"
+    if version is None or not info.exists():
+        return None
+    listed = dict(line.split(": ", 1) for line in info.read_text().splitlines() if ": " in line)
+    on = {o: o in version["protocols"] for o in IN_PROTOCOLS}
+    on.update({o: word in version["features"] for o, word in IN_FEATURES.items()})
+    for option_id, word in IN_CURLINFO.items():
+        if word not in listed:
+            die(f"{info}: no line for '{word}'")
+        on[option_id] = listed[word] == "ON"
+    names = {"tls": ("openssl", "none")}
+    return {o: names.get(o, ("enabled", "disabled"))[0 if is_on else 1] for o, is_on in on.items()}
+
+
+def different_from_request(results, built):
+    """[(option, asked for, really built)] for every option the configuration sets."""
+    asked = load_yaml(results / "config.yaml").get("values") or {}
+    return [(o, v, built[o]) for o, v in asked.items() if built.get(o) != v]
+
+
+def cmd_check_build(run_dirs):
+    complete = 0
+    for run_dir in run_dirs:
+        results = Path(run_dir)
+        built = built_values(results)
+        if built is None:
+            die(f"{results}: no curl_version.txt or curlinfo.txt, run it again with run_config.sh")
+        differences = different_from_request(results, built)
+        complete += not differences
+        print(f"{results.name}: " + ("everything asked for is in the build" if not differences else
+              "; ".join(f"{o} asked {a}, built {b}" for o, a, b in differences)))
+    print(f"{complete} of {len(run_dirs)} builds are exactly what was asked for.")
+    sys.exit(0 if complete == len(run_dirs) else 1)
+
+
 def parse_coverage(path):
     """Adds up the per-file totals in an lcov.info file."""
     info = Path(path)
@@ -192,6 +244,13 @@ def cmd_summary(args):
     tests = parse_tests(results / "tests.log") if args.runtests_exit is not None else None
     coverage = parse_coverage(results / "coverage" / "lcov.info")
 
+    built = parse_version(results / "curl_version.txt")
+    values = built_values(results) if build_ok else None
+    differences = different_from_request(results, values) if values else []
+    if values:
+        built["values"] = values
+        built["different_from_request"] = {o: {"asked": a, "built": b} for o, a, b in differences}
+
     summary = {
         "name": args.name,
         "machine": args.machine,
@@ -213,7 +272,7 @@ def cmd_summary(args):
             "seconds": args.test_seconds,
             **tests,
         },
-        "built": parse_version(results / "curl_version.txt"),
+        "built": built,
         "coverage": coverage,
     }
     (results / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
@@ -222,6 +281,8 @@ def cmd_summary(args):
     print(f"Configuration: {args.name}")
     print(f"Flags:         {args.flags}")
     print(f"Build:         {'ok' if build_ok else 'FAILED'}")
+    for o, a, b in differences:
+        print(f"NOT BUILT AS ASKED: {o} asked {a}, built {b}")
     if tests:
         print(f"Tests:         {tests['passed']} passed, {tests['failed']} failed, "
               f"{tests['skipped']} skipped")
@@ -443,6 +504,9 @@ def main():
     merge.add_argument("run_dirs", nargs="+")
     merge.add_argument("--results-dir", default=str(Path(__file__).resolve().parent.parent / "results"))
 
+    check_build = commands.add_parser("check-build")
+    check_build.add_argument("run_dirs", nargs="+")
+
     check_full = commands.add_parser("check-full")
     check_full.add_argument("model")
     check_full.add_argument("configs", nargs="+")
@@ -454,6 +518,8 @@ def main():
         cmd_table(args.results_dir, args.machine)
     elif args.command == "merge":
         cmd_merge(args.name, args.run_dirs, args.results_dir)
+    elif args.command == "check-build":
+        cmd_check_build(args.run_dirs)
     elif args.command == "check-full":
         cmd_check_full(args.model, args.configs)
     else:

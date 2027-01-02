@@ -68,6 +68,36 @@ The script:
 5. saves everything in `results/<configuration-name>/`, replacing an earlier run with that
    name. See [results/README.md](../results/README.md).
 
+### Existing tests and new tests on the same build
+
+```sh
+scripts/run_config.sh --new-tests tests/generated models/configs/valid-2way/valid2-01.yaml
+```
+
+This runs curl's own tests first and then our new tests on the same build. It writes two
+folders: `results/<name>/` (existing tests) and `results/<name>-with-new/` (the coverage of
+existing and new tests together; its test counts are of the new tests only).
+
+### Many configurations at the same time
+
+```sh
+.venv/bin/python scripts/run_many.py <curl-copy> [<curl-copy> ...] -- <config.yaml> ...
+```
+
+Each curl copy is a separate clone of curl 8.17.0 in which `autoreconf -fi` was run. On our
+Mac, 49 configurations took 56 minutes with 6 copies.
+
+### Searching for silent rules
+
+```sh
+.venv/bin/python scripts/scan_constraints.py <curl-copy>
+```
+
+The copy must be configured with every option on. For every two options X and Y, the script
+compiles curl's library with Y off, once with X on and once with X off. If the two are the
+same, X silently needs Y. It takes about half a minute. It cannot see rules that only
+`configure` applies, such as "HSTS needs TLS".
+
 ### Coverage table (D6)
 
 After running the configurations you want to compare:
@@ -104,15 +134,17 @@ branch data (made before D10), the combined branch numbers are left out.
 
 ### Good to know
 
-- A combination that breaks a rule is **not** rejected. It goes to `configure` as it is,
-  because seeing what happens is the point. Compare `configure_flags` and `built` in
-  `summary.json` to see what was really built.
+- A combination that breaks a rule is **not** rejected. It goes to `configure` as it is.
+  After the build, the script compares what was asked for with what was built. It prints
+  `NOT BUILT AS ASKED` and writes the options to `built.different_from_request` in
+  `summary.json`. `config_tools.py check-build results/<name> ...` prints the same check
+  again for finished runs.
 - Two things are added to every build because they depend on the machine, not on the
   configuration: `--without-libpsl`, and on macOS the path of Homebrew's `openssl@3`.
 - If XAMPP is installed, its `pkg-config` breaks the build, so the script hides XAMPP from
   its own `PATH`. Nothing outside the script changes.
-- Only one build can exist at a time, because all runs share `systems/curl`. Do not run
-  two copies of the script at once.
+- Only one build can exist at a time in one curl folder. To run several configurations at
+  the same time, use `run_many.py` (below), which gives each of them its own copy of curl.
 - Coverage uses `CFLAGS="--coverage -O0 -g"`, not curl's `--enable-code-coverage`. With
   Apple Clang that flag produces LLVM coverage data, which `lcov` cannot read.
 - Coverage counts can differ by a few lines between two runs of the same configuration.

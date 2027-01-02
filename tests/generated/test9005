@@ -11,6 +11,7 @@ FORM
 <client>
 <features>
 !Mime
+verbose-strings
 </features>
 <name>
 --form fails with a misleading out-of-memory error when MIME is not built in (C6, silent case)

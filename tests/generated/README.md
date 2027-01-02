@@ -14,7 +14,7 @@ test9005 is the first test of D11: it covers the silent case of C6, the target c
 | [test9002](test9002) | C3: `hsts` requires `tls` | any build without a TLS backend (`!SSL`) | `curl --hsts ...` fails with errorcode 2 and "the installed libcurl version does not support this" |
 | [test9003](test9003) | C4: `hsts` requires `http` | any build without HTTP (`!http`) | same as test9002, but for an HTTP-disabled build instead of a TLS-disabled one |
 | [test9004](test9004) | C5: `alt-svc` requires `http` | any build without HTTP (`!http`) | `curl --alt-svc ...` fails the same way |
-| [test9005](test9005) | C6, silent case: `form-api` requires `mime` | any build without MIME (`!Mime`) | `curl --form ...` fails with errorcode 27 and `curl: (27) Out of memory` |
+| [test9005](test9005) | C6, silent case: `form-api` requires `mime` | any build without MIME and with `verbose` on (`!Mime`, `verbose-strings`) | `curl --form ...` fails with errorcode 27 and `curl: (27) Out of memory` |
 
 Each file is a normal curl test (`tests/data/testNNNN` format, see
 [FILEFORMAT.md](https://github.com/curl/curl/blob/curl-8_17_0/docs/tests/FILEFORMAT.md)),
@@ -23,6 +23,15 @@ cannot collide with a future curl release. The `<features>` tag means each test
 skips itself automatically on a build where it does not apply, the same mechanism
 curl's own tests use, so they slot into the existing suite rather than needing
 special handling.
+
+**What these tests do not check:** they check what curl says when a feature is missing. They
+run on every build without the feature, also when nobody asked for it. They cannot see that
+a feature was asked for and silently left out. `run_config.sh` checks that, after every
+build.
+
+**January 2027:** test9005 failed on 7 builds where `verbose` is off, because curl then
+prints only "Error". It now runs only where `verbose` is on. On the 40 configurations of the
+new covering arrays, the 5 tests ran 68 times and passed every time.
 
 ## How the expected output was determined
 

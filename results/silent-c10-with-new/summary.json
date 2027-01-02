@@ -1,0 +1,101 @@
+{
+  "name": "silent-c10-with-new",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2027-01-02 13:40",
+  "configure_flags": "--without-libpsl --disable-http --enable-ftp --disable-smtp --disable-imap --enable-pop3 --enable-telnet --enable-tftp --enable-dict --enable-mqtt --enable-ldap --enable-ldaps --enable-proxy --disable-cookies --disable-http-auth --enable-mime --disable-form-api --disable-alt-svc --disable-hsts --enable-ipv6 --enable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 85
+  },
+  "tests": {
+    "selection": "new tests 9001 9002 9003 9004 9005, after the existing ones",
+    "runtests_exit": 0,
+    "seconds": 1,
+    "ran": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 3,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has ldap support": 1,
+      "curl has Mime support": 1,
+      "curl has SSL support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2 zlib/1.2.12",
+    "protocols": [
+      "dict",
+      "file",
+      "ftp",
+      "ftps",
+      "gopher",
+      "gophers",
+      "ldap",
+      "ldaps",
+      "mqtt",
+      "pop3",
+      "pop3s",
+      "smb",
+      "smbs",
+      "telnet",
+      "tftp"
+    ],
+    "features": [
+      "AsynchDNS",
+      "IPv6",
+      "Largefile",
+      "libz",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ],
+    "values": {
+      "http": "disabled",
+      "ftp": "enabled",
+      "smtp": "disabled",
+      "imap": "disabled",
+      "pop3": "enabled",
+      "telnet": "enabled",
+      "tftp": "enabled",
+      "dict": "enabled",
+      "mqtt": "enabled",
+      "ldap": "enabled",
+      "ldaps": "enabled",
+      "alt-svc": "disabled",
+      "hsts": "disabled",
+      "ipv6": "enabled",
+      "zlib": "enabled",
+      "tls": "openssl",
+      "proxy": "enabled",
+      "cookies": "disabled",
+      "http-auth": "disabled",
+      "form-api": "disabled",
+      "verbose": "enabled",
+      "mime": "disabled"
+    },
+    "different_from_request": {
+      "mime": {
+        "asked": "enabled",
+        "built": "disabled"
+      }
+    }
+  },
+  "coverage": {
+    "lines_covered": 22006,
+    "lines_total": 39469,
+    "lines_percent": 55.8,
+    "functions_covered": 1444,
+    "functions_total": 2006,
+    "functions_percent": 72.0,
+    "branches_covered": 10485,
+    "branches_total": 29262,
+    "branches_percent": 35.8
+  }
+}

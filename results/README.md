@@ -8,6 +8,8 @@ running everything again.
 | [verification/](verification/) | Results of `scripts/verify_curl_constraints.sh`. Only `summary.md` is uploaded. The long logs stay on your computer | Available |
 | `<configuration-name>/` | One folder for each configuration run with `scripts/run_config.sh` (see below). Only `config.yaml` and `summary.json` are uploaded. The rest stays on your computer | Available |
 | [coverage_table.md](coverage_table.md) | Line, function and branch coverage for each Mac run: the 8 configurations of D6 and the 10 of the covering array, plus their combined coverage (D10) | Available |
+| `valid2-*`, `valid3-*`, `default-all-on`, `silent-*` | The January 2027 runs: the 2-way and 3-way arrays made with all rules, the default, and one configuration for each silent rule. Folders ending in `-with-new` have the coverage of the existing and the new tests together | Available |
+| [coverage-statistics.md](coverage-statistics.md) | The main coverage numbers and what they show | Available |
 | `combined-<name>/` | The combined coverage of several runs, written by `scripts/config_tools.py merge`. Only `summary.json` is uploaded | Available |
 | [d10-results.md](d10-results.md) | What the D10 runs showed: combined coverage, run-to-run difference, failed tests | Available |
 
@@ -30,6 +32,7 @@ results/<configuration-name>/
 ├── build.log         output of configure and make
 ├── tests.log         output of curl's test runner
 ├── curl_version.txt  `curl --version` of the curl that was really built
+├── curlinfo.txt      which features curl really has, from its own `curlinfo` program
 ├── summary.json      did the build work? how many tests passed, failed, were skipped?
 └── coverage/         lcov.info (line, function and branch coverage) and lcov.log
 ```

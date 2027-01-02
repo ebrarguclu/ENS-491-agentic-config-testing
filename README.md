@@ -119,17 +119,22 @@ in detail at source-code level. The full comparison of all seven systems is in
 ## Where we are now
 
 We chose curl, built it on Linux and macOS and ran its tests. We wrote a first model of
-curl's configuration: 22 build-time options, 6 rules between them (constraints), 3 side
+curl's configuration: 22 build-time options, 10 rules between them (constraints), 3 side
 effects and 2 requirements on the build machine. Every rule was confirmed by running
 curl's build system, and this check can be repeated with one command
 ([scripts/verify_curl_constraints.sh](scripts/verify_curl_constraints.sh)).
 
 After that:
 
+- **Correction (January 2027).** The model had 4 missing silent rules, and the first
+  covering arrays were made without the silent rules, so some pairs and triples were
+  never really built. Both arrays were made and run again with all 10 rules. New numbers:
+  [results/coverage-statistics.md](results/coverage-statistics.md). How the arrays were
+  made: [models/covering-array/README.md](models/covering-array/README.md).
 - **D5 and D6.** A script builds curl for one configuration, runs all of curl's tests and
   measures code coverage. We compared 8 configurations on a Mac
   ([results/coverage_table.md](results/coverage_table.md)).
-- **Stage 2.** None of curl's own tests check any of our 6 rules
+- **Stage 2.** None of curl's own tests check any of the 6 rules we had at that time
   ([tests/existing/stage2-analysis.md](tests/existing/stage2-analysis.md)).
 - **D7.** We wrote 4 new tests with AI help, one for each rule that is always silent.
   The number of rules with a test that checks them went from 0 of 6 to 4 of 6

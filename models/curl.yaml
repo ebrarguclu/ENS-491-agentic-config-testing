@@ -4,9 +4,11 @@
 # How every rule was checked: see curl_verification.md.
 #
 # It covers 22 build-time options: 11 protocols, 9 features and 2 libraries,
-# 6 constraints between options (C1-C6), 3 effects (E1-E3) and 2 environment
+# 10 constraints between options (C1-C10), 3 effects (E1-E3) and 2 environment
 # requirements (R1, R2) that depend on what is installed on the build machine.
-# Every entry points to the lines in curl's configure.ac where it is defined.
+# Every entry points to the lines in curl's source where it is defined. C1 to C6 are in
+# configure.ac. C7 to C10 are in curl's C code, where configure does not show them; they
+# were found by scripts/scan_constraints.py, which checks every pair of options.
 #
 # Three options (ldap, ipv6, zlib) default to "auto": the machine decides. A
 # configuration file must never rely on that. It gives every one of the 22 options
@@ -16,6 +18,8 @@ system: curl
 version: curl-8_17_0
 sources:
   - configure.ac
+  - lib/curl_setup.h
+  - lib/mime.h
   - tests/servers.pm
 
 options:
@@ -31,8 +35,8 @@ options:
     flags: {enabled: --enable-http, disabled: --disable-http}
     evidence: configure.ac:680-709
     notes: >
-      Disabling HTTP also silently turns off alt-svc and HSTS (C4, C5) and removes
-      RTSP, IPFS and WebSockets (E2).
+      Disabling HTTP also silently turns off HSTS, alt-svc, cookies, HTTP
+      authentication and the form API (C4, C5, C7, C8, C9) and removes RTSP, IPFS and WebSockets (E2).
 
   - id: ftp
     kind: compile-time
@@ -157,6 +161,7 @@ options:
     default: enabled
     flags: {enabled: --enable-cookies, disabled: --disable-cookies}
     evidence: configure.ac:4666-4680
+    notes: Requires http (C7).
 
   - id: http-auth
     kind: compile-time
@@ -166,6 +171,7 @@ options:
     default: enabled
     flags: {enabled: --enable-http-auth, disabled: --disable-http-auth}
     evidence: configure.ac:4704-4718
+    notes: Requires http (C8).
 
   - id: mime
     kind: compile-time
@@ -175,6 +181,7 @@ options:
     default: enabled
     flags: {enabled: --enable-mime, disabled: --disable-mime}
     evidence: configure.ac:4742-4756
+    notes: Requires at least one of http, smtp and imap (C10).
 
   - id: form-api
     kind: compile-time
@@ -184,7 +191,7 @@ options:
     default: enabled
     flags: {enabled: --enable-form-api, disabled: --disable-form-api}
     evidence: configure.ac:4780-4803
-    notes: Requires mime (C6).
+    notes: Requires mime (C6) and http (C9).
 
   - id: alt-svc
     kind: compile-time
@@ -339,6 +346,56 @@ constraints:
       The error only happens when form-api is requested explicitly. With --disable-mime
       alone, configure silently turns form-api off (verified: exit 0,
       "checking whether to support the form API... no").
+
+  # C7 to C10: configure accepts these combinations and prints nothing. The feature is
+  # left out later, when curl's C code is compiled.
+
+  - id: C7
+    kind: requires
+    if: {cookies: enabled}
+    then: {http: enabled}
+    on_violation: silent
+    result: cookies are turned off when the code is compiled.
+    message: null
+    evidence: lib/curl_setup.h:287-298
+    verified: >
+      macOS: scripts/scan_constraints.py. With http off, the compiled library is
+      identical with cookies on and off. Also seen in results/silent-c7/.
+
+  - id: C8
+    kind: requires
+    if: {http-auth: enabled}
+    then: {http: enabled}
+    on_violation: silent
+    result: HTTP authentication is turned off when the code is compiled.
+    message: null
+    evidence: lib/curl_setup.h:287-298
+    verified: "macOS: as for C7. Also seen in results/silent-c8/."
+
+  - id: C9
+    kind: requires
+    if: {form-api: enabled}
+    then: {http: enabled}
+    on_violation: silent
+    result: the form API is turned off when the code is compiled.
+    message: null
+    evidence: lib/curl_setup.h:287-298
+    verified: "macOS: as for C7. Also seen in results/silent-c9/."
+
+  - id: C10
+    kind: requires-any
+    if: {mime: enabled}
+    then_any: [{http: enabled}, {smtp: enabled}, {imap: enabled}]
+    on_violation: silent
+    result: >
+      the MIME functions are replaced by empty ones that always fail. curl's own feature
+      list (src/curlinfo) still says "Mime: ON".
+    message: null
+    evidence: lib/mime.h:136, lib/mime.c:40-42
+    verified: >
+      macOS: scripts/scan_constraints.py. With only one other option on, the real MIME
+      functions are in the compiled library only if that option is http, smtp or imap.
+      Also seen in results/silent-c10/.
 
 effects:
 

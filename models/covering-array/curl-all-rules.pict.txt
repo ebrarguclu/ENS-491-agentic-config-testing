@@ -1,0 +1,53 @@
+# PICT model generated from models/curl.yaml (curl curl-8_17_0).
+# Do not edit by hand -- regenerate with:
+#   python3 scripts/covering_array.py model-to-pict models/curl.yaml models/covering-array/curl-all-rules.pict.txt
+#
+# One parameter per option (22 for curl). Values match the model's `values`
+# list exactly; "auto" is never a parameter value here, because every row of
+# a covering array must be a full configuration (models/schema.md).
+
+http: enabled, disabled
+ftp: enabled, disabled
+smtp: enabled, disabled
+imap: enabled, disabled
+pop3: enabled, disabled
+telnet: enabled, disabled
+tftp: enabled, disabled
+dict: enabled, disabled
+mqtt: enabled, disabled
+ldap: enabled, disabled
+ldaps: enabled, disabled
+proxy: enabled, disabled
+cookies: enabled, disabled
+http-auth: enabled, disabled
+mime: enabled, disabled
+form-api: enabled, disabled
+alt-svc: enabled, disabled
+hsts: enabled, disabled
+ipv6: enabled, disabled
+verbose: enabled, disabled
+tls: openssl, none
+zlib: enabled, disabled
+
+# Every constraint of the model, silent ones included. If PICT does not know a
+# silent constraint, it writes configurations in which curl leaves out a feature
+# we asked for, and the combinations with that feature are not really tested.
+# C1 (silent)
+IF [ldaps] = "enabled" THEN [ldap] = "enabled";
+# C2: nothing to add, every PICT parameter always gets a value
+# C3 (silent)
+IF [hsts] = "enabled" THEN [tls] = "openssl";
+# C4 (silent)
+IF [hsts] = "enabled" THEN [http] = "enabled";
+# C5 (silent)
+IF [alt-svc] = "enabled" THEN [http] = "enabled";
+# C6 (error)
+IF [form-api] = "enabled" THEN [mime] = "enabled";
+# C7 (silent)
+IF [cookies] = "enabled" THEN [http] = "enabled";
+# C8 (silent)
+IF [http-auth] = "enabled" THEN [http] = "enabled";
+# C9 (silent)
+IF [form-api] = "enabled" THEN [http] = "enabled";
+# C10 (silent)
+IF [mime] = "enabled" THEN [http] = "enabled" OR [smtp] = "enabled" OR [imap] = "enabled";

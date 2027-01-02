@@ -1,0 +1,28 @@
+name: valid2-09
+system: curl
+values:
+  # protocols (11)
+  http: enabled
+  ftp: enabled
+  smtp: disabled
+  imap: enabled
+  pop3: enabled
+  telnet: enabled
+  tftp: disabled
+  dict: enabled
+  mqtt: enabled
+  ldap: enabled
+  ldaps: enabled
+  # features (9)
+  proxy: disabled
+  cookies: disabled
+  http-auth: enabled
+  mime: enabled
+  form-api: enabled
+  alt-svc: disabled
+  hsts: enabled
+  ipv6: enabled
+  verbose: enabled
+  # libraries (2)
+  tls: openssl
+  zlib: disabled

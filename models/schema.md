@@ -96,6 +96,10 @@ curl model:
 In words: *"If you turn LDAPS on, LDAP must be on as well. If it is not, the build does
 not stop. It quietly turns LDAPS off."*
 
+If an option needs **at least one** of several options, we write `kind: requires-any` and
+`then_any` instead of `then`. C10 is the only rule of this kind: MIME needs HTTP, SMTP or
+IMAP.
+
 | Field | Required | Meaning |
 |---|---|---|
 | `id` | yes | `C1`, `C2` and so on |
@@ -269,8 +273,9 @@ into:
   --with-openssl --with-zlib
 ```
 
-A full configuration says what we *asked for*. The silent constraints (C1, C3, C4, C5)
+A full configuration says what we *asked for*. The silent constraints (all except C2 and C6)
 and silent requirements (R2) can still change what is really built. So after every
-build, compare the configuration with `built` in `summary.json`. C6 behaves differently
+build, the script compares the configuration with the build and writes the differences to
+`built.different_from_request` in `summary.json`. C6 behaves differently
 here: a full configuration always names `form-api` explicitly, so `form-api: enabled`
 with `mime: disabled` always stops `configure` with an error.
