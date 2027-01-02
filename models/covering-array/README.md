@@ -1,4 +1,67 @@
-# 2-way and 3-way covering arrays for curl (D9/D11)
+# 2-way and 3-way covering arrays for curl
+
+**The arrays we use now** were made in January 2027, with all 10 rules of the model:
+
+| Array | Configurations | PICT output | Seed | Possible combinations, all built |
+|---|---|---|---|---|
+| 2-way | 10, [models/configs/valid-2way/](../configs/valid-2way/) | [pict-output-all-rules-2way.tsv](pict-output-all-rules-2way.tsv) | 301 | 916 pairs |
+| 3-way | 30, [models/configs/valid-3way/](../configs/valid-3way/) | [pict-output-all-rules-3way.tsv](pict-output-all-rules-3way.tsv) | 1007 | 12,012 triples |
+
+## Why we made them again
+
+The first arrays (the second half of this page) were given only the rule that stops the
+build. PICT did not know the silent rules, so it wrote configurations such as "`http` off,
+`hsts` on". curl built them without `hsts`, and we still counted `hsts` as tested. 40
+possible pairs and 610 possible triples were never really built.
+
+Now there are two separate sets:
+
+- **The covering arrays** respect every rule, so everything that is asked for is built.
+- **[models/configs/silent-rules/](../configs/silent-rules/)** has 8 configurations. Each
+  one breaks one silent rule on purpose and keeps everything else as close to the default
+  as possible.
+
+## How they were made
+
+```sh
+# model -> PICT input (22 options, 9 rules; the TLS choice needs no rule in PICT)
+python3 scripts/covering_array.py model-to-pict models/curl.yaml models/covering-array/curl-all-rules.pict.txt
+
+pict models/covering-array/curl-all-rules.pict.txt /r:301       > models/covering-array/pict-output-all-rules-2way.tsv
+pict models/covering-array/curl-all-rules.pict.txt /o:3 /r:1007 > models/covering-array/pict-output-all-rules-3way.tsv
+
+python3 scripts/covering_array.py rows-to-configs models/curl.yaml \
+  models/covering-array/pict-output-all-rules-2way.tsv models/configs/valid-2way --prefix valid2
+python3 scripts/covering_array.py rows-to-configs models/curl.yaml \
+  models/covering-array/pict-output-all-rules-3way.tsv models/configs/valid-3way --prefix valid3
+```
+
+**Choosing the seed:** PICT gives arrays of different sizes for different seeds. We tried
+5,000 seeds and kept the array with the fewest configurations, and the lowest seed if there
+was a tie. We decided this before looking at any coverage.
+
+## How they were checked
+
+`verify` finds the possible combinations from the model, without using PICT. With
+`--built results` it reads what was **really built**, not the configuration files:
+
+```
+$ python3 scripts/covering_array.py verify models/curl.yaml models/configs/valid-2way --built results
+924 pairs in total, 8 impossible because of the constraints, 916 possible.
+All 916 possible pairs are in the finished builds.
+
+$ python3 scripts/covering_array.py verify models/curl.yaml models/configs/valid-3way --strength 3 --built results
+12320 3-way combinations in total, 308 impossible because of the constraints, 12012 possible.
+All 12012 possible 3-way combinations are in the finished builds.
+```
+
+---
+
+# The first arrays (November and December 2026, not used any more)
+
+Everything below describes the first arrays. We keep it because the earlier results were
+made with them. The commands below now give the new arrays, because the model has changed.
+To check the first arrays as we did then, add `--rules error` to `verify`.
 
 10 full configurations ([models/configs/covering-array/](../configs/covering-array/))
 generated so that every pair of option values in [models/curl.yaml](../curl.yaml)
@@ -108,7 +171,7 @@ minus the 1 combination C6 forbids (`form-api: enabled` with `mime: disabled`) =
 
 ## What this hands to D10
 
-[models/configs/covering-array/ca-01.yaml](covering-array/ca-01.yaml) through
+[models/configs/covering-array/ca-01.yaml](../configs/covering-array/ca-01.yaml) through
 `ca-10.yaml` are ordinary full configurations in the same format
 `scripts/run_config.sh` already reads (see "Full configurations" in
 [models/schema.md](../schema.md)) -- nothing about the run script needs to change
