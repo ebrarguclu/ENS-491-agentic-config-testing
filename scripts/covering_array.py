@@ -1,36 +1,39 @@
 #!/usr/bin/env python3
-"""Turns models/curl.yaml into a 2-way or 3-way covering array of full configurations (D9/D11).
+"""Turns models/curl.yaml into a 2-way or 3-way covering array of full configurations.
 
   covering_array.py model-to-pict <model.yaml> <out.txt>
-      Writes a PICT model file: one parameter line per option (all 22 values an
-      option can take, "auto" excluded, since a covering array needs full
-      configurations -- see "Full configurations" in models/schema.md), followed
-      by one IF/THEN line per constraint whose on_violation is "error". Silent
-      constraints (C1, C3, C4, C5, and the default case of C6) are deliberately
-      NOT turned into PICT constraints, because they are exactly what this
-      project studies: PICT must be free to generate rows where they fire, and
-      only kept away from rows that would simply waste a build.
+      Writes a PICT model file: one parameter line per option ("auto" excluded, since a
+      covering array needs full configurations, see models/schema.md), followed by one
+      IF/THEN line for every constraint, silent ones included. So PICT never writes a
+      configuration in which curl would leave out something we asked for.
 
   covering_array.py rows-to-configs <model.yaml> <pict-output.tsv> <out-dir> [--prefix ca]
-      Reads PICT's tab-separated output (one row per generated test case) and
-      writes one full configuration YAML per row to <out-dir>, in the same
-      format as the hand-written examples in models/configs/.
+      Reads PICT's tab-separated output (one row per configuration) and writes one full
+      configuration YAML per row to <out-dir>.
 
-  covering_array.py verify <model.yaml> <configs-dir> [--strength 2|3]
-      Checks, independently of PICT, that every configuration in <configs-dir>
-      is full (gives a real value to all 22 options, never "auto"), that no
-      configuration violates an error-type constraint, and that every pair of
-      option values that is allowed to appear together actually does appear in
-      at least one configuration (2-way coverage). With --strength 3 it checks
-      every combination of three option values instead (3-way coverage).
-      Exits non-zero and prints what is missing or wrong if anything fails.
+  covering_array.py silent-configs <model.yaml> <out-dir>
+      Writes one configuration per silent constraint that breaks only that constraint.
+      These are kept apart from the covering arrays: an array tests combinations, and
+      these show what curl does when a rule is broken.
 
-This script only generates and checks configurations. It does not build curl or
-run tests -- see scripts/run_config.sh for that.
+  covering_array.py verify <model.yaml> <configs-dir> [--strength 2|3] [--rules all|error]
+                           [--built <results-dir>]
+      Checks, independently of PICT, that every configuration is full, that none breaks a
+      constraint, and that every possible combination of 2 (or 3) option values is in at
+      least one configuration. A combination is possible if at least one configuration
+      that respects every constraint contains it.
+      With --built, the values come from the finished builds (results/<name>/summary.json)
+      instead of from the configuration files. A combination that curl silently dropped is
+      then reported as missing.
+      --rules error uses only the constraints that stop the build. This is how our first
+      arrays (ca-*, ca3-*) were made and checked.
+
+This script does not build curl or run tests, see scripts/run_config.sh for that.
 """
 
 import argparse
 import itertools
+import json
 import sys
 from pathlib import Path
 
@@ -55,6 +58,32 @@ def full_values(option):
     return [v for v in option["values"]]
 
 
+def rule(constraint):
+    """(option, value, alternatives) of a constraint: if option has value, at least one of
+    the alternatives (option, value) must hold. None for kind "required" (C2), which a full
+    configuration always meets."""
+    if constraint["kind"] == "required":
+        return None
+    (if_id, if_val), = constraint["if"].items()
+    if constraint["kind"] == "requires":
+        alternatives = list(constraint["then"].items())
+    elif constraint["kind"] == "requires-any":
+        alternatives = [pair for item in constraint["then_any"] for pair in item.items()]
+    else:
+        die(f"{constraint['id']}: unknown constraint kind '{constraint['kind']}'")
+    return if_id, if_val, alternatives
+
+
+def broken_rules(values, constraints):
+    """The ids of the constraints that a full configuration breaks."""
+    broken = []
+    for c in constraints:
+        r = rule(c)
+        if r and values[r[0]] == r[1] and not any(values[i] == v for i, v in r[2]):
+            broken.append(c["id"])
+    return broken
+
+
 # --------------------------------------------------------------------- model-to-pict
 
 def cmd_model_to_pict(model_path, out_path):
@@ -74,36 +103,27 @@ def cmd_model_to_pict(model_path, out_path):
         values = ", ".join(full_values(option))
         lines.append(f"{option['id']}: {values}")
 
-    error_constraints = [c for c in constraints if c.get("on_violation") == "error"]
-    if error_constraints:
-        lines += [
-            "",
-            "# Constraints below come only from rules whose on_violation is \"error\" --",
-            "# a combination PICT must avoid because it simply fails to build, not",
-            "# because it is uninteresting. Silent constraints (on_violation: silent)",
-            "# are intentionally left unconstrained: a row that triggers one of them is",
-            "# exactly the kind of row this project wants in the covering array.",
-        ]
-    for c in error_constraints:
-        if c["kind"] == "requires":
-            (if_id, if_val), = c["if"].items()
-            (then_id, then_val), = c["then"].items()
-            lines.append(f"# {c['id']}")
-            lines.append(f'IF [{if_id}] = "{if_val}" THEN [{then_id}] = "{then_val}";')
-        elif c["kind"] == "required":
-            # A single mandatory option (e.g. C2: tls). Already guaranteed because
-            # every PICT parameter is always assigned a value -- nothing to add.
-            lines.append(
-                f"# {c['id']}: \"{c['option']}\" is mandatory; already guaranteed, "
-                "every PICT parameter always gets a value"
-            )
-        else:
-            die(f"{c['id']}: don't know how to translate constraint kind '{c['kind']}'")
+    lines += [
+        "",
+        "# Every constraint of the model, silent ones included. If PICT does not know a",
+        "# silent constraint, it writes configurations in which curl leaves out a feature",
+        "# we asked for, and the combinations with that feature are not really tested.",
+    ]
+    count = 0
+    for c in constraints:
+        r = rule(c)
+        if r is None:
+            lines.append(f"# {c['id']}: nothing to add, every PICT parameter always gets a value")
+            continue
+        if_id, if_val, alternatives = r
+        then = " OR ".join(f'[{i}] = "{v}"' for i, v in alternatives)
+        lines.append(f"# {c['id']} ({c['on_violation']})")
+        lines.append(f'IF [{if_id}] = "{if_val}" THEN {then};')
+        count += 1
 
     Path(out_path).write_text("\n".join(lines) + "\n")
-    print(f"Wrote {out_path}: {len(options)} parameters, "
-          f"{sum(1 for c in error_constraints if c['kind'] == 'requires')} PICT constraint(s) "
-          f"from {len(error_constraints)} error-type rule(s).")
+    print(f"Wrote {out_path}: {len(options)} parameters, {count} PICT constraint(s) "
+          f"from {len(constraints)} constraint(s).")
 
 
 # --------------------------------------------------------------------- rows-to-configs
@@ -132,29 +152,67 @@ def cmd_rows_to_configs(model_path, tsv_path, out_dir, prefix):
     if missing_params:
         die(f"{tsv_path}: PICT output is missing option(s) {sorted(missing_params)}")
 
-    category_labels = {"protocol": "protocols", "feature": "features", "library": "libraries"}
     width = len(str(len(rows)))
-    written = []
     for i, row in enumerate(rows, start=1):
-        name = f"{prefix}-{i:0{width}d}"
-        lines = [f"name: {name}", f"system: {model['system']}", "values:"]
-        for category in ("protocol", "feature", "library"):
-            cat_options = [o for o in model["options"] if o["category"] == category]
-            if not cat_options:
-                continue
-            lines.append(f"  # {category_labels[category]} ({len(cat_options)})")
-            for option in cat_options:
-                value = row[option["id"]]
-                if value not in option["values"]:
-                    die(f"{tsv_path} row {i}: '{option['id']}' = '{value}' is not one of "
-                        f"{option['values']}")
-                lines.append(f"  {option['id']}: {value}")
-        path = out / f"{name}.yaml"
-        path.write_text("\n".join(lines) + "\n")
-        written.append(path)
+        for option_id, option in options.items():
+            if row[option_id] not in option["values"]:
+                die(f"{tsv_path} row {i}: '{option_id}' = '{row[option_id]}' is not one of "
+                    f"{option['values']}")
+        write_config(model, out, f"{prefix}-{i:0{width}d}", row)
 
-    print(f"Wrote {len(written)} full configuration(s) to {out_dir}/ "
+    print(f"Wrote {len(rows)} full configuration(s) to {out_dir}/ "
           f"({prefix}-{'1':0>{width}}.yaml .. {prefix}-{len(rows):0{width}d}.yaml)")
+
+
+def write_config(model, out, name, values, comment=()):
+    labels = {"protocol": "protocols", "feature": "features", "library": "libraries"}
+    lines = [*(f"# {line}" for line in comment), f"name: {name}", f"system: {model['system']}",
+             "values:"]
+    for category, label in labels.items():
+        in_category = [o["id"] for o in model["options"] if o["category"] == category]
+        if in_category:
+            lines.append(f"  # {label} ({len(in_category)})")
+            lines += [f"  {option_id}: {values[option_id]}" for option_id in in_category]
+    (out / f"{name}.yaml").write_text("\n".join(lines) + "\n")
+
+
+# --------------------------------------------------------------------- silent-configs
+
+def cmd_silent_configs(model_path, out_dir):
+    """Everything on, except what the constraint needs and the other options that need the
+    same thing. So only one constraint is broken."""
+    model, options, constraints = load_model(model_path)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    others = {o: [v for v in options[o]["values"]] for o in options}
+
+    def second_value(option_id, value):
+        return next(v for v in others[option_id] if v != value)
+
+    on = {o: options[o]["values"][0] for o in options}
+    for c in constraints:
+        if c["on_violation"] != "silent":
+            continue
+        if_id, if_val, alternatives = rule(c)
+        values = dict(on)
+        for option_id, value in alternatives:
+            values[option_id] = second_value(option_id, value)
+        while True:
+            fix = [x for x in broken_rules(values, constraints) if x != c["id"]]
+            if not fix:
+                break
+            other = rule(next(x for x in constraints if x["id"] == fix[0]))
+            if other[0] == if_id:
+                die(f"{c['id']} cannot be broken alone")
+            values[other[0]] = second_value(other[0], other[1])
+        if values[if_id] != if_val or broken_rules(values, constraints) != [c["id"]]:
+            die(f"{c['id']}: could not build a configuration that breaks only this rule")
+        needs = " or ".join(i for i, _ in alternatives)
+        name = f"silent-{c['id'].lower()}"
+        write_config(model, out, name, values,
+                     [f"Breaks only {c['id']}: {if_id} needs {needs}. Generated by",
+                      "scripts/covering_array.py silent-configs."])
+        print(f"{name}: {if_id} on, {needs} off")
 
 
 # --------------------------------------------------------------------- verify
@@ -176,20 +234,29 @@ def is_full(config_values, options):
     return problems
 
 
-def violates_error_constraint(config_values, constraints):
-    violations = []
-    for c in constraints:
-        if c.get("on_violation") != "error" or c["kind"] != "requires":
-            continue
-        (if_id, if_val), = c["if"].items()
-        (then_id, then_val), = c["then"].items()
-        if config_values.get(if_id) == if_val and config_values.get(then_id) != then_val:
-            violations.append(c["id"])
-    return violations
+def possible_projections(options, constraints):
+    """A function that says whether some valid configuration contains given values."""
+    involved = sorted({i for c in constraints if rule(c)
+                       for i in [rule(c)[0], *(a for a, _ in rule(c)[2])]})
+    valid = [values for values in
+             (dict(zip(involved, v)) for v in
+              itertools.product(*(options[i]["values"] for i in involved)))
+             if not broken_rules(values, constraints)]
+    cache = {}
+
+    def possible(ids, vals):
+        part = tuple((i, v) for i, v in zip(ids, vals) if i in involved)
+        if part not in cache:
+            cache[part] = any(all(values[i] == v for i, v in part) for values in valid)
+        return cache[part]
+
+    return possible
 
 
-def cmd_verify(model_path, configs_dir, strength=2):
+def cmd_verify(model_path, configs_dir, strength=2, rules="all", built=None):
     model, options, constraints = load_model(model_path)
+    if rules == "error":
+        constraints = [c for c in constraints if c["on_violation"] == "error"]
     option_ids = list(options)
     paths = sorted(Path(configs_dir).glob("*.yaml"))
     if not paths:
@@ -206,37 +273,24 @@ def cmd_verify(model_path, configs_dir, strength=2):
             ok = False
             print(f"NOT FULL: {path.name}: {'; '.join(problems)}")
             continue
-        violations = violates_error_constraint(values, constraints)
+        violations = broken_rules(values, constraints)
         if violations:
             ok = False
-            print(f"VIOLATES ERROR CONSTRAINT: {path.name}: {', '.join(violations)}")
+            print(f"BREAKS A CONSTRAINT: {path.name}: {', '.join(violations)}")
             continue
+        if built:
+            summary = Path(built) / data["name"] / "summary.json"
+            if not summary.exists():
+                die(f"{summary} not found, run this configuration first")
+            real = (json.loads(summary.read_text()).get("built") or {}).get("values")
+            if not real:
+                die(f"{summary} does not say what was really built (made before this check)")
+            values = real
         configs[path.name] = values
 
     print(f"{len(configs)} of {len(paths)} configuration(s) are full and respect every "
-          f"error-type constraint.")
-
-    # t-way coverage (t = strength): for every t options, every combination of
-    # their allowed values must appear together in at least one configuration,
-    # unless an error constraint excludes it. Error constraints relate two
-    # options, so a combination is excluded if any pair inside it is excluded.
-    def pair_is_excluded(a_id, a_val, b_id, b_val):
-        for c in constraints:
-            if c.get("on_violation") != "error" or c["kind"] != "requires":
-                continue
-            (if_id, if_val), = c["if"].items()
-            (then_id, then_val), = c["then"].items()
-            # (if_id=if_val) requires (then_id=then_val); a pair that sets if_id to
-            # if_val and then_id to something other than then_val is impossible.
-            if a_id == if_id and a_val == if_val and b_id == then_id and b_val != then_val:
-                return True
-            if b_id == if_id and b_val == if_val and a_id == then_id and a_val != then_val:
-                return True
-        return False
-
-    def is_excluded(ids, vals):
-        return any(pair_is_excluded(ids[i], vals[i], ids[j], vals[j])
-                   for i, j in itertools.combinations(range(len(ids)), 2))
+          f"{'constraint' if rules == 'all' else 'error-type constraint'}.")
+    possible = possible_projections(options, constraints)
 
     seen = set()
     for values in configs.values():
@@ -244,26 +298,29 @@ def cmd_verify(model_path, configs_dir, strength=2):
             seen.add((ids, tuple(values[i] for i in ids)))
 
     missing = []
-    required = 0
+    required = impossible = 0
     for ids in itertools.combinations(option_ids, strength):
         for vals in itertools.product(*(options[i]["values"] for i in ids)):
-            if is_excluded(ids, vals):
+            if not possible(ids, vals):
+                impossible += 1
                 continue
             required += 1
             if (ids, vals) not in seen:
                 missing.append(" & ".join(f"{i}={v}" for i, v in zip(ids, vals)))
 
     what = "pairs" if strength == 2 else f"{strength}-way combinations"
+    where = "in the finished builds" if built else "in the configuration files"
+    print(f"{required + impossible} {what} in total, {impossible} impossible because of the "
+          f"constraints, {required} possible.")
     if missing:
         ok = False
-        print(f"MISSING {len(missing)} of {required} required {what}:")
+        print(f"MISSING {where}: {len(missing)} of {required} possible {what}:")
         for m in missing[:40]:
             print(f"  {m}")
         if len(missing) > 40:
             print(f"  ... and {len(missing) - 40} more")
     else:
-        print(f"All {required} required option-value {what} are covered "
-              f"by at least one configuration.")
+        print(f"All {required} possible {what} are {where}.")
 
     sys.exit(0 if ok else 1)
 
@@ -283,18 +340,26 @@ def main():
     r2c.add_argument("out_dir")
     r2c.add_argument("--prefix", default="ca")
 
+    silent = commands.add_parser("silent-configs")
+    silent.add_argument("model")
+    silent.add_argument("out_dir")
+
     verify = commands.add_parser("verify")
     verify.add_argument("model")
     verify.add_argument("configs_dir")
     verify.add_argument("--strength", type=int, choices=(2, 3), default=2)
+    verify.add_argument("--rules", choices=("all", "error"), default="all")
+    verify.add_argument("--built", metavar="RESULTS_DIR")
 
     args = parser.parse_args()
     if args.command == "model-to-pict":
         cmd_model_to_pict(args.model, args.out)
     elif args.command == "rows-to-configs":
         cmd_rows_to_configs(args.model, args.tsv, args.out_dir, args.prefix)
+    elif args.command == "silent-configs":
+        cmd_silent_configs(args.model, args.out_dir)
     else:
-        cmd_verify(args.model, args.configs_dir, args.strength)
+        cmd_verify(args.model, args.configs_dir, args.strength, args.rules, args.built)
 
 
 if __name__ == "__main__":
