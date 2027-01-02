@@ -1,0 +1,91 @@
+{
+  "name": "valid3-20-with-new",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2027-01-02 13:25",
+  "configure_flags": "--without-libpsl --disable-http --disable-ftp --enable-smtp --disable-imap --enable-pop3 --disable-telnet --disable-tftp --disable-dict --disable-mqtt --enable-ldap --disable-ldaps --disable-proxy --disable-cookies --disable-http-auth --enable-mime --disable-form-api --disable-alt-svc --disable-hsts --enable-ipv6 --disable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 84
+  },
+  "tests": {
+    "selection": "new tests 9001 9002 9003 9004 9005, after the existing ones",
+    "runtests_exit": 0,
+    "seconds": 1,
+    "ran": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 3,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has ldap support": 1,
+      "curl has SSL support": 1,
+      "curl lacks verbose-strings support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2 zlib/1.2.12",
+    "protocols": [
+      "file",
+      "gopher",
+      "gophers",
+      "ldap",
+      "pop3",
+      "pop3s",
+      "smb",
+      "smbs",
+      "smtp",
+      "smtps"
+    ],
+    "features": [
+      "AsynchDNS",
+      "IPv6",
+      "Largefile",
+      "libz",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ],
+    "values": {
+      "http": "disabled",
+      "ftp": "disabled",
+      "smtp": "enabled",
+      "imap": "disabled",
+      "pop3": "enabled",
+      "telnet": "disabled",
+      "tftp": "disabled",
+      "dict": "disabled",
+      "mqtt": "disabled",
+      "ldap": "enabled",
+      "ldaps": "disabled",
+      "alt-svc": "disabled",
+      "hsts": "disabled",
+      "ipv6": "enabled",
+      "zlib": "enabled",
+      "tls": "openssl",
+      "proxy": "disabled",
+      "cookies": "disabled",
+      "http-auth": "disabled",
+      "form-api": "disabled",
+      "verbose": "disabled",
+      "mime": "enabled"
+    },
+    "different_from_request": {}
+  },
+  "coverage": {
+    "lines_covered": 17105,
+    "lines_total": 34541,
+    "lines_percent": 49.5,
+    "functions_covered": 1216,
+    "functions_total": 1870,
+    "functions_percent": 65.0,
+    "branches_covered": 7363,
+    "branches_total": 22070,
+    "branches_percent": 33.4
+  }
+}

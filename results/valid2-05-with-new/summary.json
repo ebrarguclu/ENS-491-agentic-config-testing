@@ -1,0 +1,102 @@
+{
+  "name": "valid2-05-with-new",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2027-01-02 13:00",
+  "configure_flags": "--without-libpsl --enable-http --enable-ftp --enable-smtp --disable-imap --disable-pop3 --disable-telnet --disable-tftp --enable-dict --disable-mqtt --disable-ldap --disable-ldaps --enable-proxy --enable-cookies --enable-http-auth --disable-mime --disable-form-api --enable-alt-svc --enable-hsts --enable-ipv6 --disable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 98
+  },
+  "tests": {
+    "selection": "new tests 9001 9002 9003 9004 9005, after the existing ones",
+    "runtests_exit": 0,
+    "seconds": 0,
+    "ran": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 4,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has http support": 2,
+      "curl has SSL support": 1,
+      "curl lacks verbose-strings support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2 zlib/1.2.12 nghttp2/1.68.0",
+    "protocols": [
+      "dict",
+      "file",
+      "ftp",
+      "ftps",
+      "gopher",
+      "gophers",
+      "http",
+      "https",
+      "ipfs",
+      "ipns",
+      "rtsp",
+      "smb",
+      "smbs",
+      "smtp",
+      "smtps",
+      "ws",
+      "wss"
+    ],
+    "features": [
+      "alt-svc",
+      "AsynchDNS",
+      "HSTS",
+      "HTTP2",
+      "HTTPS-proxy",
+      "IPv6",
+      "Largefile",
+      "libz",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ],
+    "values": {
+      "http": "enabled",
+      "ftp": "enabled",
+      "smtp": "enabled",
+      "imap": "disabled",
+      "pop3": "disabled",
+      "telnet": "disabled",
+      "tftp": "disabled",
+      "dict": "enabled",
+      "mqtt": "disabled",
+      "ldap": "disabled",
+      "ldaps": "disabled",
+      "alt-svc": "enabled",
+      "hsts": "enabled",
+      "ipv6": "enabled",
+      "zlib": "enabled",
+      "tls": "openssl",
+      "proxy": "enabled",
+      "cookies": "enabled",
+      "http-auth": "enabled",
+      "form-api": "disabled",
+      "verbose": "disabled",
+      "mime": "disabled"
+    },
+    "different_from_request": {}
+  },
+  "coverage": {
+    "lines_covered": 32172,
+    "lines_total": 49249,
+    "lines_percent": 65.3,
+    "functions_covered": 1886,
+    "functions_total": 2410,
+    "functions_percent": 78.3,
+    "branches_covered": 15367,
+    "branches_total": 31152,
+    "branches_percent": 49.3
+  }
+}

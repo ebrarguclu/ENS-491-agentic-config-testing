@@ -1,0 +1,90 @@
+{
+  "name": "valid3-21-with-new",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2027-01-02 13:29",
+  "configure_flags": "--without-libpsl --enable-http --disable-ftp --enable-smtp --enable-imap --disable-pop3 --enable-telnet --disable-tftp --enable-dict --disable-mqtt --disable-ldap --disable-ldaps --enable-proxy --disable-cookies --enable-http-auth --enable-mime --enable-form-api --enable-alt-svc --disable-hsts --enable-ipv6 --disable-verbose --without-ssl --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 81
+  },
+  "tests": {
+    "selection": "new tests 9001 9002 9003 9004 9005, after the existing ones",
+    "runtests_exit": 0,
+    "seconds": 0,
+    "ran": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 3,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has http support": 2,
+      "curl lacks verbose-strings support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV zlib/1.2.12 nghttp2/1.68.0",
+    "protocols": [
+      "dict",
+      "file",
+      "gopher",
+      "http",
+      "imap",
+      "ipfs",
+      "ipns",
+      "rtsp",
+      "smtp",
+      "telnet",
+      "ws"
+    ],
+    "features": [
+      "alt-svc",
+      "AsynchDNS",
+      "HTTP2",
+      "IPv6",
+      "Largefile",
+      "libz",
+      "threadsafe",
+      "UnixSockets"
+    ],
+    "values": {
+      "http": "enabled",
+      "ftp": "disabled",
+      "smtp": "enabled",
+      "imap": "enabled",
+      "pop3": "disabled",
+      "telnet": "enabled",
+      "tftp": "disabled",
+      "dict": "enabled",
+      "mqtt": "disabled",
+      "ldap": "disabled",
+      "ldaps": "disabled",
+      "alt-svc": "enabled",
+      "hsts": "disabled",
+      "ipv6": "enabled",
+      "zlib": "enabled",
+      "tls": "none",
+      "proxy": "enabled",
+      "cookies": "disabled",
+      "http-auth": "enabled",
+      "form-api": "enabled",
+      "verbose": "disabled",
+      "mime": "enabled"
+    },
+    "different_from_request": {}
+  },
+  "coverage": {
+    "lines_covered": 28124,
+    "lines_total": 43047,
+    "lines_percent": 65.3,
+    "functions_covered": 1674,
+    "functions_total": 2141,
+    "functions_percent": 78.2,
+    "branches_covered": 13584,
+    "branches_total": 27790,
+    "branches_percent": 48.9
+  }
+}

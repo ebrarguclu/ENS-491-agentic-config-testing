@@ -1,0 +1,85 @@
+{
+  "name": "valid2-10-with-new",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2027-01-02 13:04",
+  "configure_flags": "--without-libpsl --disable-http --enable-ftp --disable-smtp --disable-imap --enable-pop3 --disable-telnet --enable-tftp --enable-dict --enable-mqtt --enable-ldap --enable-ldaps --enable-proxy --disable-cookies --disable-http-auth --disable-mime --disable-form-api --disable-alt-svc --disable-hsts --disable-ipv6 --disable-verbose --without-ssl --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 84
+  },
+  "tests": {
+    "selection": "new tests 9001 9002 9003 9004 9005, after the existing ones",
+    "runtests_exit": 0,
+    "seconds": 1,
+    "ran": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 2,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has ldap support": 1,
+      "curl lacks verbose-strings support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV zlib/1.2.12",
+    "protocols": [
+      "dict",
+      "file",
+      "ftp",
+      "gopher",
+      "ldap",
+      "ldaps",
+      "mqtt",
+      "pop3",
+      "tftp"
+    ],
+    "features": [
+      "AsynchDNS",
+      "Largefile",
+      "libz",
+      "threadsafe",
+      "UnixSockets"
+    ],
+    "values": {
+      "http": "disabled",
+      "ftp": "enabled",
+      "smtp": "disabled",
+      "imap": "disabled",
+      "pop3": "enabled",
+      "telnet": "disabled",
+      "tftp": "enabled",
+      "dict": "enabled",
+      "mqtt": "enabled",
+      "ldap": "enabled",
+      "ldaps": "enabled",
+      "alt-svc": "disabled",
+      "hsts": "disabled",
+      "ipv6": "disabled",
+      "zlib": "enabled",
+      "tls": "none",
+      "proxy": "enabled",
+      "cookies": "disabled",
+      "http-auth": "disabled",
+      "form-api": "disabled",
+      "verbose": "disabled",
+      "mime": "disabled"
+    },
+    "different_from_request": {}
+  },
+  "coverage": {
+    "lines_covered": 19845,
+    "lines_total": 33110,
+    "lines_percent": 59.9,
+    "functions_covered": 1292,
+    "functions_total": 1716,
+    "functions_percent": 75.3,
+    "branches_covered": 8703,
+    "branches_total": 21426,
+    "branches_percent": 40.6
+  }
+}

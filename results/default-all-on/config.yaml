@@ -1,0 +1,30 @@
+# Every option of the model on. This is what the default build gives on our Mac,
+# written out as a full configuration (schema.md).
+name: default-all-on
+system: curl
+values:
+  # protocols (11)
+  http: enabled
+  ftp: enabled
+  smtp: enabled
+  imap: enabled
+  pop3: enabled
+  telnet: enabled
+  tftp: enabled
+  dict: enabled
+  mqtt: enabled
+  ldap: enabled
+  ldaps: enabled
+  # features (9)
+  proxy: enabled
+  cookies: enabled
+  http-auth: enabled
+  mime: enabled
+  form-api: enabled
+  alt-svc: enabled
+  hsts: enabled
+  ipv6: enabled
+  verbose: enabled
+  # libraries (2)
+  tls: openssl
+  zlib: enabled

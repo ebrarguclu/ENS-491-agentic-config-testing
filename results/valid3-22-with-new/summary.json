@@ -1,0 +1,102 @@
+{
+  "name": "valid3-22-with-new",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2027-01-02 13:31",
+  "configure_flags": "--without-libpsl --enable-http --enable-ftp --disable-smtp --disable-imap --disable-pop3 --disable-telnet --enable-tftp --disable-dict --enable-mqtt --enable-ldap --enable-ldaps --disable-proxy --enable-cookies --disable-http-auth --enable-mime --disable-form-api --enable-alt-svc --enable-hsts --disable-ipv6 --disable-verbose --with-openssl=/opt/homebrew/opt/openssl@3 --with-zlib",
+  "build": {
+    "ok": true,
+    "configure_exit": 0,
+    "make_exit": 0,
+    "tests_build_exit": 0,
+    "seconds": 84
+  },
+  "tests": {
+    "selection": "new tests 9001 9002 9003 9004 9005, after the existing ones",
+    "runtests_exit": 1,
+    "seconds": 0,
+    "ran": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 5,
+    "failed_tests": [],
+    "skip_reasons": {
+      "curl has http support": 2,
+      "curl has ldap support": 1,
+      "curl has SSL support": 1,
+      "curl lacks verbose-strings support": 1
+    }
+  },
+  "built": {
+    "version": "curl 8.17.0-DEV (aarch64-apple-darwin25.6.0) libcurl/8.17.0-DEV OpenSSL/3.6.2 zlib/1.2.12 nghttp2/1.68.0",
+    "protocols": [
+      "file",
+      "ftp",
+      "ftps",
+      "gopher",
+      "gophers",
+      "http",
+      "https",
+      "ipfs",
+      "ipns",
+      "ldap",
+      "ldaps",
+      "mqtt",
+      "rtsp",
+      "smb",
+      "smbs",
+      "tftp",
+      "ws",
+      "wss"
+    ],
+    "features": [
+      "alt-svc",
+      "AsynchDNS",
+      "HSTS",
+      "HTTP2",
+      "Largefile",
+      "libz",
+      "NTLM",
+      "SSL",
+      "threadsafe",
+      "TLS-SRP",
+      "UnixSockets"
+    ],
+    "values": {
+      "http": "enabled",
+      "ftp": "enabled",
+      "smtp": "disabled",
+      "imap": "disabled",
+      "pop3": "disabled",
+      "telnet": "disabled",
+      "tftp": "enabled",
+      "dict": "disabled",
+      "mqtt": "enabled",
+      "ldap": "enabled",
+      "ldaps": "enabled",
+      "alt-svc": "enabled",
+      "hsts": "enabled",
+      "ipv6": "disabled",
+      "zlib": "enabled",
+      "tls": "openssl",
+      "proxy": "disabled",
+      "cookies": "enabled",
+      "http-auth": "disabled",
+      "form-api": "disabled",
+      "verbose": "disabled",
+      "mime": "enabled"
+    },
+    "different_from_request": {}
+  },
+  "coverage": {
+    "lines_covered": 29863,
+    "lines_total": 46904,
+    "lines_percent": 63.7,
+    "functions_covered": 1800,
+    "functions_total": 2325,
+    "functions_percent": 77.4,
+    "branches_covered": 14226,
+    "branches_total": 29426,
+    "branches_percent": 48.3
+  }
+}

@@ -1,5 +1,79 @@
 # Coverage statistics: default configuration, 2-way and 3-way covering arrays
 
+Made in January 2027 with the covering arrays that respect all 10 rules of the model. The
+December numbers are kept at the end of this page.
+
+## How we calculate coverage
+
+Our advisor showed us this method. For a set of configurations:
+
+    coverage = lines that ran in at least one build / lines compiled in at least one build
+
+Example: build 1 compiles lines 1, 2, 3 and runs 1 and 3. Build 2 compiles lines 1, 5, 6, 7
+and runs 1 and 5. Together they run lines 1, 3, 5 of 1, 2, 3, 5, 6, 7, so 3 / 6 = 50%.
+`scripts/config_tools.py merge` does this for lines, functions and branches.
+
+On every configuration we run the existing tests (T) and then the new tests (T') on the same
+build, so the difference comes only from the new tests.
+
+## Results
+
+| Tests | Configurations | Builds | Line coverage | Function coverage | Branch coverage |
+|---|---|---|---|---|---|
+| T | default | 1 | 37,193 / 55,069 (67.54%) | 2,158 / 2,666 (80.95%) | 19,514 / 41,953 (46.51%) |
+| T and T' | default | 1 | 37,193 / 55,069 (67.54%) | 2,158 / 2,666 (80.95%) | 19,514 / 41,953 (46.51%) |
+| T | 2-way array | 10 | 37,646 / 56,004 (67.22%) | 2,167 / 2,669 (81.19%) | 21,027 / 43,042 (48.85%) |
+| T and T' | 2-way array | 10 | 37,655 / 56,004 (67.24%) | 2,167 / 2,669 (81.19%) | 21,034 / 43,042 (48.87%) |
+| T | 3-way array | 30 | 37,684 / 56,061 (67.22%) | 2,164 / 2,671 (81.02%) | 23,392 / 46,017 (50.83%) |
+| T and T' | 3-way array | 30 | 37,693 / 56,061 (67.24%) | 2,164 / 2,671 (81.02%) | 23,399 / 46,017 (50.85%) |
+
+## What the numbers show
+
+- **Everything we asked for was built.** In all 41 configurations of the table, no option is
+  different from the request. All 916 possible pairs and all 12,012 possible triples are in
+  the finished builds.
+- **The arrays run more lines than the default**, but their line percentage is a little
+  lower, because their builds also compile more code. Branch coverage is clearly higher.
+- **The arrays miss some lines that the default runs:** 135 lines in the 2-way array and 115
+  in the 3-way array. 108 of them are in `lib/urlapi.c`. Only test 1560 reaches them, and it
+  needs 8 of our options on together. So the default should always be run with the arrays.
+- **The new 3-way array runs 90 lines fewer than the December one** (37,684 and 37,774),
+  mostly because of the same 108 lines: in December one configuration happened to have those
+  8 options on. A valid array is not always better for line coverage.
+- **The new tests add 9 lines** on each array and nothing on the default. They ran 68 times
+  and passed every time. They check short error messages, not code that is still uncovered.
+- **`http` on with `http-auth` off makes 35 to 170 of curl's own tests fail**, in all 11
+  configurations of this kind. In the others at most 4 fail. 171 of the 175 different tests
+  that fail there use authentication.
+- **Test 1510 fails on all 15 builds that run it with `verbose` off**, and on none of the 14
+  that run it with `verbose` on.
+- **Breaking a silent rule is not noticed.** In all 8 configurations of
+  `models/configs/silent-rules/` the build finished without an error, the feature was
+  missing, and no existing test failed because of it.
+- **Failures that are not about the configuration:** tests 20 and 507 fail because of our
+  network. Test 1435 sometimes fails when several runs share the computer.
+
+**How much the numbers move by themselves:** the default gave 37,186 lines in November and
+37,193 now.
+
+## How to reproduce
+
+```sh
+.venv/bin/python scripts/run_many.py <curl copies> -- models/configs/default-all-on.yaml \
+  models/configs/valid-2way/*.yaml models/configs/valid-3way/*.yaml models/configs/silent-rules/*.yaml
+.venv/bin/python scripts/config_tools.py merge combined-valid-2way results/valid2-??
+.venv/bin/python scripts/config_tools.py merge combined-valid-2way-with-new results/valid2-??-with-new
+.venv/bin/python scripts/config_tools.py merge combined-valid-3way results/valid3-??
+.venv/bin/python scripts/config_tools.py merge combined-valid-3way-with-new results/valid3-??-with-new
+```
+
+---
+
+# December 2026 numbers (arrays without the silent rules)
+
+These numbers are correct for the configurations that were run. But those configurations did
+not contain every possible pair and triple, because PICT did not know the silent rules.
+
 The coverage statistics our advisor asked for:
 
 1. the existing test suite on the default configuration,

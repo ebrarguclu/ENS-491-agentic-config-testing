@@ -1,0 +1,31 @@
+{
+  "kind": "combined",
+  "name": "combined-valid-2way-with-new",
+  "machine": "Darwin arm64",
+  "curl_source": "curl-8_17_0",
+  "date": "2027-01-02 13:44",
+  "runs": [
+    "valid2-01-with-new",
+    "valid2-02-with-new",
+    "valid2-03-with-new",
+    "valid2-04-with-new",
+    "valid2-05-with-new",
+    "valid2-06-with-new",
+    "valid2-07-with-new",
+    "valid2-08-with-new",
+    "valid2-09-with-new",
+    "valid2-10-with-new"
+  ],
+  "runs_without_branch_data": [],
+  "coverage": {
+    "lines_covered": 37655,
+    "lines_total": 56004,
+    "lines_percent": 67.2,
+    "functions_covered": 2167,
+    "functions_total": 2669,
+    "functions_percent": 81.2,
+    "branches_covered": 21034,
+    "branches_total": 43042,
+    "branches_percent": 48.9
+  }
+}
